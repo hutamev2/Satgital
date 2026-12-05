@@ -11,6 +11,7 @@ type ListingRow = {
   published_at: string | null;
   seller_display_name: string;
   seller_id: string;
+  category_id: number;
   categories: { name: string } | { name: string }[] | null;
   listing_images: { object_path: string; sort_order: number }[] | null;
 };
@@ -31,14 +32,25 @@ function postedAt(value: string | null) {
   return days === 1 ? "Dün" : `${days} gün önce`;
 }
 
-async function mapListing(row: ListingRow): Promise<Listing> {
-  const supabase = getSupabase();
-  const imagePath = [...(row.listing_images ?? [])].sort((a, b) => a.sort_order - b.sort_order)[0]?.object_path;
-  let image = fallbackImage;
-  if (supabase && imagePath) {
-    const { data } = await supabase.storage.from("listing-images").createSignedUrl(imagePath, 3_600);
-    if (data?.signedUrl) image = data.signedUrl;
-  }
+function imagePaths(row: ListingRow) {
+  return [...(row.listing_images ?? [])].sort((a,b) => a.sort_order - b.sort_order).map(image => image.object_path);
+}
+
+async function signedImages(paths: string[]) {
+  const urls = new Map<string,string>();
+  if (!paths.length) return urls;
+  const {data} = await getSupabase()!.storage.from("listing-images").createSignedUrls(paths,3600);
+  for (const entry of data ?? []) if (entry.path && entry.signedUrl) urls.set(entry.path,entry.signedUrl);
+  return urls;
+}
+
+async function mapCards(rows: ListingRow[]) {
+  const covers = rows.map(row => imagePaths(row)[0]);
+  const urls = await signedImages(covers.filter(Boolean));
+  return rows.map((row,index) => mapListing(row,urls.get(covers[index])));
+}
+
+function mapListing(row: ListingRow, image = fallbackImage): Listing {
   return {
     id: row.id,
     amount: Number(row.price),
@@ -57,22 +69,22 @@ async function mapListing(row: ListingRow): Promise<Listing> {
   };
 }
 
-const listingSelect = "id,title,description,condition,price,city,published_at,seller_id,seller_display_name,categories(name),listing_images(object_path,sort_order)";
+const listingSelect = "id,category_id,title,description,condition,price,city,published_at,seller_id,seller_display_name,categories(name),listing_images(object_path,sort_order)";
 
 export async function fetchPublishedListings(limit?: number) {
   const supabase = getSupabase();
   if (!supabase) throw new Error("Supabase bağlantısı kurulamadı.");
-  const rows: ListingRow[] = [];
+  const rows = new Map<string,Listing>();
   const pageSize = Math.min(limit ?? 100, 100);
   for (let offset = 0; ; offset += pageSize) {
     const { data, error } = await supabase.from("listings").select(listingSelect)
       .eq("status", "published").order("published_at", { ascending: false })
       .order("id").range(offset, Math.min(offset + pageSize, limit ?? Infinity) - 1);
     if (error) throw error;
-    rows.push(...(data as unknown as ListingRow[]));
-    if (data.length < pageSize || (limit !== undefined && rows.length >= limit)) break;
+    for (const card of await mapCards(data as unknown as ListingRow[])) rows.set(card.id,card);
+    if (data.length < pageSize || (limit !== undefined && offset + data.length >= limit)) break;
   }
-  return Promise.all(Array.from(new Map(rows.map(row => [row.id, row])).values(), mapListing));
+  return [...rows.values()];
 }
 
 export async function fetchPublishedListing(id: string) {
@@ -81,11 +93,16 @@ export async function fetchPublishedListing(id: string) {
   const { data, error } = await supabase.from("listings").select(listingSelect).eq("id", id).eq("status", "published").single();
   if (error) throw error;
   const row = data as unknown as ListingRow;
-  const listing = await mapListing(row);
-  const paths = [...(row.listing_images ?? [])].sort((a,b) => a.sort_order-b.sort_order).map(image => image.object_path);
-  if (paths.length) {
-    const { data: urls } = await supabase.storage.from("listing-images").createSignedUrls(paths,3600);
-    listing.images = urls?.flatMap(url => url.signedUrl ? [url.signedUrl] : []);
-  }
-  return listing;
+  const paths = imagePaths(row);
+  const urls = await signedImages(paths);
+  const images = paths.flatMap(path => urls.get(path) ?? []);
+  return { ...mapListing(row, images[0]), images, categoryId: row.category_id };
+}
+
+export async function fetchSimilarListings(id: string, categoryId: number) {
+  const {data,error} = await getSupabase()!.from("listings").select(listingSelect)
+    .eq("status","published").eq("category_id",categoryId).neq("id",id)
+    .order("published_at", {ascending:false}).limit(4);
+  if (error) throw error;
+  return mapCards(data as unknown as ListingRow[]);
 }

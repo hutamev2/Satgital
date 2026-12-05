@@ -320,7 +320,11 @@ body { color: var(--sg-text); background: var(--sg-canvas); font-size: 1rem; }
   .catalog-results-bar > div:first-child span { display: none; }
   .catalog-controls { gap: 7px; }
   .catalog-results-bar select { min-width: 122px; max-width: 142px; }
-  .view-toggle { display: none; }
+  .view-toggle { display: inline-flex; }
+  .catalog-results-bar { flex-wrap: wrap; align-items: center; gap: 10px; }
+  .catalog-controls { margin-left: auto; max-width:100%; }
+  .view-toggle button { min-width:40px; min-height:40px; }
+  .catalog-filters.is-open { overscroll-behavior: contain; padding-bottom: max(22px,env(safe-area-inset-bottom)); }
   .redesign-listing-grid.is-list .redesign-listing-card { grid-template-columns: 130px minmax(0,1fr); }
   .redesign-listing-grid.is-list .listing-image-wrap { min-height: 170px; }
   .redesign-listing-grid.is-list .listing-content { padding: 12px; }

@@ -4,12 +4,22 @@ import { ListingCard } from "@/components/ListingCard";
 import {FavoriteButton} from "@/components/FavoriteButton";
 import { BuyButton } from "@/components/BuyButton";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { ArrowLeft, CalendarDays, MapPin, MessageCircle, Share2, ShieldCheck, UserRound } from "lucide-react";
 import type { Listing } from "@/lib/data";
-import { fetchPublishedListing, fetchPublishedListings } from "@/lib/live-listings";
+import { fetchPublishedListing, fetchSimilarListings } from "@/lib/live-listings";
 
 export default function LiveListingDetail() {
+  return <Suspense fallback={<p role="status">İlan yükleniyor…</p>}><DetailRoute /></Suspense>;
+}
+
+function DetailRoute() {
+  const id = useSearchParams().get("id");
+  return <Detail key={id} id={id}/>;
+}
+
+function Detail({id}: {id:string | null}) {
   const [listing, setListing] = useState<Listing | null>(null);
   const [photo, setPhoto] = useState(0);
   const [similar, setSimilar] = useState<Listing[]>([]);
@@ -17,13 +27,15 @@ export default function LiveListingDetail() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get("id");
+    let active = true;
     if (!id) { setError("İlan kimliği bulunamadı."); return; }
     fetchPublishedListing(id).then(item => {
+      if (!active) return;
       setListing(item);
-      void fetchPublishedListings(100).then(rows => setSimilar(rows.filter(row => row.id !== item.id && row.category === item.category).slice(0,4))).catch(() => {});
+      void fetchSimilarListings(item.id,item.categoryId).then(rows => { if (active) setSimilar(rows); }).catch(() => {});
     }).catch(() => setError("İlan bulunamadı veya yayından kaldırıldı."));
-  }, []);
+    return () => { active = false; };
+  }, [id]);
 
   if (error) return <main className="page-shell"><div className="container"><Link className="back-link" href="/ilanlar"><ArrowLeft size={17} /> İlanlara dön</Link><p className="upload-error">{error}</p></div></main>;
   if (!listing) return <main className="page-shell"><div className="container"><p>İlan yükleniyor...</p></div></main>;
