@@ -4,7 +4,7 @@ import {CheckCircle2,ChevronRight,LockKeyhole,ShoppingBag,WalletCards,X} from "l
 import type {Listing} from "@/lib/data";
 import {getSupabase} from "@/lib/supabase";
 
-export function BuyButton({listing}: {listing: Listing}) {
+export function BuyButton({listing, offerId}: {listing: Listing; offerId?: string}) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [open,setOpen]=useState(false);
@@ -40,12 +40,14 @@ export function BuyButton({listing}: {listing: Listing}) {
     try {
       const {data} = await db.auth.getUser();
       if (!data.user) { window.location.assign("/giris/?next="+encodeURIComponent(location.pathname+location.search)); return; }
-      const {error} = await db.rpc("market_buy",{item:listing.id,expected_price:listing.amount});
+      const {error} = offerId
+        ? await db.rpc("buy_listing_offer", {item:listing.id, offer:offerId, expected_price:amount})
+        : await db.rpc("market_buy", {item:listing.id, expected_price:amount});
       if (error) setMessage(error.message.includes("Yetersiz")?"Bakiyen bu satın alma için yetersiz.":error.message);
       else setComplete(true);
     } finally {setBusy(false);}
   }
-  return <><button className="primary-button full-button buy-trigger" onClick={showCheckout}><ShoppingBag size={19}/> Hemen Satın Al</button>{message&&!open&&<p className="purchase-inline-message" role="status">{message}</p>}
+  return <><button className="primary-button full-button buy-trigger" onClick={showCheckout}><ShoppingBag size={19}/> {offerId ? "Teklif fiyatıyla satın al" : "Hemen Satın Al"}</button>{message&&!open&&<p className="purchase-inline-message" role="status">{message}</p>}
   {open&&<div className="purchase-layer" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget&&!busy)setOpen(false)}}><section className="purchase-drawer" role="dialog" aria-modal="true" aria-labelledby="purchase-title">
     <header><div><span className="section-kicker">Güvenli ödeme</span><h2 id="purchase-title">{complete?"Satın alma talebin alındı":"Satın almayı tamamla"}</h2></div><button onClick={()=>setOpen(false)} disabled={busy} aria-label="Kapat"><X/></button></header>
     {complete?<div className="purchase-success"><span><CheckCircle2/></span><h3>Harika seçim!</h3><p><strong>{listing.title}</strong> için tutar güvenli biçimde bloke edildi. Satıcının onayını Aldığım İlanlar’dan takip edebilirsin.</p><a className="primary-button full-button" href="/aldigim-ilanlar/">Aldığım İlanlara Git <ChevronRight/></a></div>:<>
