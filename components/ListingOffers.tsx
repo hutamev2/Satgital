@@ -88,6 +88,7 @@ export function ListingOffers({ listing }: { listing: Listing }) {
           <button className="secondary-button full-button" disabled={busy}>Teklif ver</button>
         </form>}
     </>}
+    {loaded && viewer && <Link className="manage-button" href="/tekliflerim/">Tekliflerim</Link>}
     {notice && <p role="status">{notice}</p>}
   </>;
 }

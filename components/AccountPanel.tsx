@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { X, LayoutDashboard, ShoppingBag, BadgeCheck, List, Heart, Settings, LogOut, Wallet, ChevronRight } from "lucide-react";
+import { X, LayoutDashboard, ShoppingBag, BadgeCheck, List, Heart, Settings, LogOut, Wallet, HandCoins, ChevronRight } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
 
 const tabs = ["Kontrol Panelim", "Aldığım İlanlar", "Sattığım İlanlar", "İlanlarım", "Favorilerim"];
@@ -48,6 +48,7 @@ export function AccountPanel({name, onClose}: {name:string; onClose:()=>void}) {
       <section className="account-profile"><div className="account-identity"><span>{name.split(" ").map(x => x[0]).slice(0,2).join("")}</span><div><strong>{name}</strong><small>İyi ürünler, yeni başlangıçlar.</small></div></div><Link href="/bakiye-yukle/" onClick={onClose} className="account-wallet"><Wallet size={20}/><div><small>Kullanılabilir bakiye</small><strong>{balance}</strong><small>Bakiye yükle →</small></div></Link></section>
       <nav className="account-tabs" aria-label="Hesap bölümleri">{tabs.map((label,i) => {const Icon=icons[i]; const href = i === 1 ? "/aldigim-ilanlar" : i === 2 ? "/sattigim-ilanlar" : i === 3 ? "/ilanlarim" : i === 4 ? "/favorilerim" : null; return href ? <Link key={label} href={href} onClick={onClose}><Icon size={19}/><span>{label}</span><ChevronRight size={16}/></Link> : <button key={label} className={active === i ? "selected" : ""} onClick={()=>setActive(i)} aria-pressed={active===i}><Icon size={19}/><span>{label}</span><ChevronRight size={16}/></button>;})}</nav>
       <section className="account-content" aria-live="polite"><h3>{tabs[active]}</h3>{error ? <p role="alert">{error}</p> : loading ? <p>Yükleniyor...</p> : active===0 ? <><p>İlanlarını ve hesabını buradan yönetebilirsin.</p><div className="account-stats"><div><strong>{listings.length}</strong><small>Toplam ilan</small></div><div><strong>{listings.filter(x=>x.status==="published").length}</strong><small>Yayında</small></div></div></> : active===4 ? <p>Favori ilanlarını kaydetme özelliği henüz kullanıma açılmadı.</p> : shown.length ? shown.map(x=><Link onClick={onClose} key={x.id} href={`/ilan-detay/?id=${x.id}`}>{x.title}<ChevronRight size={16}/></Link>) : <p>Bu bölümde henüz ilan bulunmuyor.</p>}</section>
+      <Link className="account-settings" href="/tekliflerim/" onClick={onClose}><HandCoins size={19}/> Tekliflerim<ChevronRight size={16}/></Link>
       <Link className="account-settings" href="/ayarlar" onClick={onClose}><Settings size={19}/> Profil ve hesap ayarları<ChevronRight size={16}/></Link>
       <button className="account-logout" onClick={logout}><LogOut size={18}/> Çıkış yap</button>
     </div>
