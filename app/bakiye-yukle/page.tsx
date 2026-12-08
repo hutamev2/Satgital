@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowLeft, Plus, Wallet } from "lucide-react";
+import "./wallet.css";
 import Link from "next/link";
 import { getSupabase } from "@/lib/supabase";
 
@@ -51,16 +53,32 @@ export default function TopUpPage() {
     }
   }
 
-  return <main className="page-shell"><div className="container">
-    <Link href="/ayarlar/">Hesap ayarları</Link>
-    <h1>Bakiye yükle</h1>
-    <form onSubmit={loadBalance} className="form-section">
-      <p>Proje demosu için sanal bakiye yükleyebilirsin. Gerçek ödeme alınmaz.</p>
-      <p>Kullanılabilir bakiye <strong>{balance === null ? "—" : currency.format(balance)}</strong></p>
-      <label htmlFor="amount">Yüklenecek tutar (TL)</label>
-      <input id="amount" type="number" inputMode="decimal" required min="0.01" max="10000" step="0.01" value={amount} disabled={busy} onChange={event => setAmount(event.target.value)} />
-      <button className="primary-button" disabled={busy || balance === null}>{busy ? "Yükleniyor…" : "Bakiye yükle"}</button>
-      <p role="status">{message}</p>
-    </form>
-  </div></main>;
+  return (
+    <main className="wallet-page container">
+      <Link className="back-link" href="/ayarlar/"><ArrowLeft size={17} /> Hesap ayarları</Link>
+      <h1>Bakiye yükle</h1>
+      <div className="wallet-layout">
+        <section className="wallet-summary" aria-labelledby="balance-title">
+          <Wallet size={28} aria-hidden="true" />
+          <h2 id="balance-title">Kullanılabilir bakiye</h2>
+          <strong>{balance === null ? "—" : currency.format(balance)}</strong>
+        </section>
+        <form onSubmit={loadBalance} className="wallet-form">
+          <h2><label htmlFor="amount">Yüklenecek tutar</label></h2>
+          <div className="wallet-amount">
+            <input id="amount" type="number" inputMode="decimal" required min="0.01" max="10000" step="0.01"
+              placeholder="0,00" aria-describedby="amount-limit" value={amount} disabled={busy}
+              onChange={event => setAmount(event.target.value)} />
+            <span>TL</span>
+          </div>
+          <small id="amount-limit">Tek işlemde en fazla 10.000 TL yükleyebilirsin.</small>
+          <p>Demo bakiyesi hesabına eklenir. Gerçek ödeme alınmaz.</p>
+          <button className="primary-button" disabled={busy || balance === null}>
+            <Plus size={18} /> {busy ? "Yükleniyor…" : "Bakiye yükle"}
+          </button>
+          <div role="status" className="wallet-status">{message}</div>
+        </form>
+      </div>
+    </main>
+  );
 }
