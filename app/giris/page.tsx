@@ -25,7 +25,7 @@ export default function LoginPage() {
     event.preventDefault();
     setError(""); setMessage(""); setLoading(true);
     const values = new FormData(event.currentTarget);
-    const email = String(values.get("email"));
+    const email = String(values.get("email")).trim();
     const password = String(values.get("password"));
     if (mode === "register") {
       const fullName = String(values.get("fullName") ?? "").trim();
@@ -56,8 +56,11 @@ export default function LoginPage() {
     } else {
       const supabase = getSupabase();
       if (!supabase) { setError("Supabase bağlantısı henüz yapılandırılmadı."); setLoading(false); return; }
-      const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
-      if (authError) setError("E-posta veya şifre hatalı."); else { setMessage("Giriş başarılı."); const requested = new URLSearchParams(location.search).get("next");
+      const isDemo = email.toLowerCase() === "test" && password === "test";
+      const { error: authError } = isDemo
+        ? await supabase.auth.signInAnonymously({ options: { data: { full_name: "Demo Kullanıcı" } } })
+        : await supabase.auth.signInWithPassword({ email, password });
+      if (authError) setError(isDemo ? "Demo girişi şu anda kullanılamıyor." : "E-posta veya şifre hatalı."); else { setMessage("Giriş başarılı."); const requested = new URLSearchParams(location.search).get("next");
         const target = new URL(requested || "/ilan-ver/", location.origin);
         window.location.href = target.origin === location.origin && ["/mesajlar/","/ilanlar/","/ilan-detay/","/favorilerim/","/"].includes(target.pathname) ? target.href : "/ilan-ver/"; }
     }
@@ -75,8 +78,8 @@ export default function LoginPage() {
             <label>Ad Soyad<div className="icon-input"><UserRound /><input name="fullName" required minLength={3} maxLength={60} type="text" autoComplete="name" placeholder="Adınız Soyadınız" /></div></label>
             <label>Telefon Numarası<div className="icon-input"><Phone /><input name="phone" required minLength={10} maxLength={20} type="tel" inputMode="tel" autoComplete="tel" placeholder="05xx xxx xx xx" /></div></label>
           </>}
-          <label>E-posta adresi<div className="icon-input"><Mail /><input name="email" required type="email" autoComplete="email" placeholder="ornek@email.com" /></div></label>
-          <label>Şifre<div className="icon-input"><LockKeyhole /><input name="password" required minLength={8} type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} placeholder="En az 8 karakter" /></div></label>
+          <label>{mode === "login" ? "E-posta veya demo kullanıcı adı" : "E-posta adresi"}<div className="icon-input"><Mail /><input name="email" required type={mode === "login" ? "text" : "email"} inputMode="email" autoCapitalize="none" autoComplete={mode === "login" ? "username" : "email"} placeholder={mode === "login" ? "ornek@email.com veya test" : "ornek@email.com"} /></div></label>
+          <label>Şifre<div className="icon-input"><LockKeyhole /><input name="password" required minLength={mode === "register" ? 8 : undefined} type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} placeholder={mode === "login" ? "Şifreniz" : "En az 8 karakter"} /></div></label>
           {mode === "register" && <label>Şifre Tekrar<div className="icon-input"><LockKeyhole /><input name="passwordConfirmation" required minLength={8} type="password" autoComplete="new-password" placeholder="Şifrenizi tekrar girin" /></div></label>}
           {error && <p className="upload-error" role="alert">{error}</p>}
           {message && <div className="form-note"><ShieldCheck /><span>{message}</span></div>}
