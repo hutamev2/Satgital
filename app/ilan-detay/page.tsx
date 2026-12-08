@@ -5,7 +5,7 @@ import {FavoriteButton} from "@/components/FavoriteButton";
 import { BuyButton } from "@/components/BuyButton";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { ArrowLeft, CalendarDays, MapPin, MessageCircle, Share2, ShieldCheck, UserRound } from "lucide-react";
 import type { Listing } from "@/lib/data";
 import { fetchPublishedListing, fetchSimilarListings } from "@/lib/live-listings";
@@ -21,6 +21,7 @@ function DetailRoute() {
 
 function Detail({id}: {id:string | null}) {
   const [listing, setListing] = useState<Listing | null>(null);
+  const photoDialog = useRef<HTMLDialogElement>(null);
   const [photo, setPhoto] = useState(0);
   const [similar, setSimilar] = useState<Listing[]>([]);
   const [shareMessage, setShareMessage] = useState("");
@@ -49,7 +50,11 @@ function Detail({id}: {id:string | null}) {
         <div className="redesign-detail-layout">
           <section className="detail-main-column">
             <div className="detail-gallery">
-              <div className="detail-gallery-main"><img src={gallery[photo]} alt={`${listing.title} fotoğrafı`} /><FavoriteButton id={listing.id} /><span>{photo + 1} / {gallery.length}</span></div>
+              <div className="detail-gallery-main"><img src={gallery[photo]} alt={`${listing.title} fotoğrafı`} /><button type="button" className="photo-expand" aria-label="Fotoğrafı büyüt" onClick={() => photoDialog.current?.showModal()} /><FavoriteButton id={listing.id} /><span>{photo + 1} / {gallery.length}</span></div>
+              <dialog ref={photoDialog} className="photo-dialog" aria-label="Büyütülmüş ilan fotoğrafı" onClick={event => { if (event.target === event.currentTarget) photoDialog.current?.close(); }}>
+                <button type="button" autoFocus onClick={() => photoDialog.current?.close()}>Kapat</button>
+                <img src={gallery[photo]} alt={listing.title} />
+              </dialog>
               {gallery.length > 1 && <div className="detail-gallery-thumbs">{gallery.map((image, index) => <button key={image} aria-label={`${index + 1}. fotoğrafı göster`} aria-pressed={photo === index} onClick={() => setPhoto(index)}><img src={image} alt="" /></button>)}</div>}
             </div>
 

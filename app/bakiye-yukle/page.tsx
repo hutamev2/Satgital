@@ -1,0 +1,66 @@
+"use client";
+
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { getSupabase } from "@/lib/supabase";
+
+const currency = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" });
+
+export default function TopUpPage() {
+  const [balance, setBalance] = useState<number | null>(null);
+  const [amount, setAmount] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const pending = useRef(false);
+  const request = useRef<{ amount: number; id: string } | null>(null);
+
+  useEffect(() => {
+    async function load() {
+      const client = getSupabase();
+      if (!client) throw new Error();
+      const { data: { user } } = await client.auth.getUser();
+      if (!user) { window.location.replace("/giris/"); return; }
+      const { data, error } = await client.from("account_balances").select("balance").eq("user_id", user.id).maybeSingle();
+      if (error) throw error;
+      setBalance(Number(data?.balance ?? 0));
+    }
+    void load().catch(() => setMessage("Bakiye alınamadı. Sayfayı yenileyin."));
+  }, []);
+
+  async function loadBalance(event: FormEvent) {
+    event.preventDefault();
+    const client = getSupabase();
+    if (!client || pending.current || balance === null) return;
+    pending.current = true;
+    setBusy(true);
+    setMessage("");
+    try {
+      const value = Number(amount);
+      if (request.current?.amount !== value) request.current = { amount: value, id: crypto.randomUUID() };
+      const { data, error } = await client.rpc("demo_top_up", { amount: value, request_id: request.current.id });
+      if (error) throw error;
+      setBalance(Number(data));
+      setMessage(currency.format(value) + " demo bakiyesi yüklendi.");
+      setAmount("");
+      request.current = null;
+    } catch {
+      setMessage("Yükleme doğrulanamadı. Aynı tutarla tekrar deneyin.");
+    } finally {
+      pending.current = false;
+      setBusy(false);
+    }
+  }
+
+  return <main className="page-shell"><div className="container">
+    <Link href="/ayarlar/">Hesap ayarları</Link>
+    <h1>Bakiye yükle</h1>
+    <form onSubmit={loadBalance} className="form-section">
+      <p>Proje demosu için sanal bakiye yükleyebilirsin. Gerçek ödeme alınmaz.</p>
+      <p>Kullanılabilir bakiye <strong>{balance === null ? "—" : currency.format(balance)}</strong></p>
+      <label htmlFor="amount">Yüklenecek tutar (TL)</label>
+      <input id="amount" type="number" inputMode="decimal" required min="0.01" max="10000" step="0.01" value={amount} disabled={busy} onChange={event => setAmount(event.target.value)} />
+      <button className="primary-button" disabled={busy || balance === null}>{busy ? "Yükleniyor…" : "Bakiye yükle"}</button>
+      <p role="status">{message}</p>
+    </form>
+  </div></main>;
+}
