@@ -190,7 +190,7 @@ export default function AdminPage() {
       </div>
       <div className={styles.actions}>
         <a className={styles.jump} href="#ilanlar"><ShoppingBag size={17}/> İlanlara git</a>
-        <a className={styles.jump} href="https://github.com/hutamev2/Satgital/archive/refs/heads/main.zip">
+        <a className={styles.jump} href="/Satgital-Kaynak.zip" download="Satgital-Kaynak.zip">
           <Download size={17}/> Kaynak kodunu indir (ZIP)
         </a>
       </div>
