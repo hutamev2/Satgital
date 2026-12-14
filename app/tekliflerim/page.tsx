@@ -8,6 +8,8 @@ const filters = [
   { id: "sent", label: "Verdiğim" },
   { id: "pending", label: "Bekleyen" },
   { id: "received", label: "Gelen" },
+  { id: "accepted", label: "Kabul edilen" },
+  { id: "rejected", label: "Reddedilen" },
 ] as const;
 
 const statusLabels = {
@@ -64,6 +66,8 @@ export default function OffersPage() {
   const groups = {
     sent: offers.filter(offer => offer.buyer_id === viewer),
     pending: offers.filter(offer => offer.status === "pending" && offer.listing?.status === "published"),
+    accepted: offers.filter(offer => offer.status === "accepted"),
+    rejected: offers.filter(offer => offer.status === "rejected"),
     received: offers.filter(offer => offer.buyer_id !== viewer),
   };
 
@@ -79,10 +83,10 @@ export default function OffersPage() {
       <p>Bu bölümde henüz teklif yok.</p>
       <Link className="manage-button" href="/ilanlar/">İlanlara göz at</Link>
     </div>}
-    <div className="managed-listing-grid">
+    <div className="managed-listing-grid offer-list">
       {groups[filter].map(offer => {
         const published = offer.listing?.status === "published";
-        return <article className="form-section" key={offer.id}>
+        return <article className="form-section offer-card" key={offer.id}>
           <h2>{offer.listing?.title ?? "Yayında olmayan ilan"}</h2>
           <p><strong>{currency.format(offer.amount)}</strong> · {offer.buyer_id === viewer ? "Verdiğin teklif" : "Gelen teklif"}</p>
           <p>{published ? statusLabels[offer.status] : "İlan yayında değil"}</p>

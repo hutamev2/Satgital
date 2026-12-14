@@ -1,5 +1,7 @@
 "use client";
 
+import { SellerRating } from "@/components/SellerRating";
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { getSupabase } from "@/lib/supabase";
 
@@ -64,8 +66,8 @@ export default function SettingsPage() {
     <div className="page-intro"><h1>Hesap ayarları</h1><p>Profilini, iletişim bilgilerini ve şifreni yönet.</p></div>
     {notice && <p role="status" className="form-note">{notice}</p>}
     {!ready ? <p>Hesabınız yükleniyor...</p> : <div className="sell-form">
-      <section className="form-section"><h2>Bakiyem</h2><strong className="detail-price">{balance === null ? "Bakiye yüklenemedi" : new Intl.NumberFormat("tr-TR", {style:"currency", currency:"TRY"}).format(balance)}</strong><p>Hesabınızdaki kullanılabilir bakiye.</p></section>
-      <form className="form-section sell-form" onSubmit={save}><h2>Profil ve iletişim</h2>
+      <section className="form-section"><h2>Bakiyem</h2><strong className="detail-price">{balance === null ? "Bakiye yüklenemedi" : new Intl.NumberFormat("tr-TR", {style:"currency", currency:"TRY"}).format(balance)}</strong><Link className="manage-button" href="/bakiye-yukle/">Bakiye yükle</Link></section>
+      <form className="form-section sell-form" onSubmit={save}><h2>Profil ve iletişim</h2><SellerRating />
         <label>E-posta<input value={email} readOnly type="email" /></label>
         <label>Ad Soyad<input required minLength={3} maxLength={60} autoComplete="name" value={name} onChange={e => setName(e.target.value)} /></label>
         <label>Telefon Numarası<input required type="tel" maxLength={20} autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} /></label>

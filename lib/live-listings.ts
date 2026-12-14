@@ -16,7 +16,7 @@ type ListingRow = {
   listing_images: { object_path: string; sort_order: number }[] | null;
 };
 
-const fallbackImage = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=85";
+const fallbackImage = "/showcase/missing.svg";
 
 function categoryName(value: ListingRow["categories"]) {
   return Array.isArray(value) ? value[0]?.name ?? "Diğer" : value?.name ?? "Diğer";

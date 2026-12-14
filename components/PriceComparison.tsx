@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 
 const sources = ["Satgital", "Sahibinden", "Letgo", "Dolap"];
@@ -11,6 +11,9 @@ type Detector = new () => { detect(image: ImageBitmap): Promise<{ rawValue: stri
 export function PriceComparison({ photo }: { photo?: File }) {
   const [file, setFile] = useState<File>();
   const [model, setModel] = useState("");
+  useEffect(() => {
+    if (!photo) setModel(new URLSearchParams(window.location.search).get("q")?.slice(0, 100) ?? "");
+  }, [photo]);
   const [manual, setManual] = useState<Record<string, string>>({});
   const [quotes, setQuotes] = useState<Quote[]>([]);
   const [searched, setSearched] = useState("");

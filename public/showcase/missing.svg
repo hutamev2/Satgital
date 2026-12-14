@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
+  <rect width="480" height="360" fill="#e9effa"/>
+  <g stroke="#627595" stroke-width="5" stroke-linejoin="round" fill="none">
+    <rect x="193" y="115" width="94" height="74" rx="12"/>
+    <circle cx="219" cy="139" r="7"/>
+    <path d="M195 176l25-20 20 15 24-25 22 21"/>
+  </g>
+  <text x="240" y="232" font-family="sans-serif" text-anchor="middle" font-size="21" fill="#324563">Fotoğraf yok</text>
+</svg>

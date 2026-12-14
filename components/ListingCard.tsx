@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import {FavoriteButton} from "./FavoriteButton";
 import { Clock3, MapPin } from "lucide-react";
@@ -6,7 +8,18 @@ import type { Listing } from "@/lib/data";
 export function ListingCard({ listing }: { listing: Listing }) {
   const href = listing.href;
   return (
-    <article className="listing-card redesign-listing-card">
+    <article className="listing-card redesign-listing-card"
+      onPointerMove={event => {
+        if (event.pointerType !== "mouse") return;
+        const card = event.currentTarget;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--tilt-x", `${(0.5 - (event.clientY - rect.top) / rect.height) * 6}deg`);
+        card.style.setProperty("--tilt-y", `${((event.clientX - rect.left) / rect.width - 0.5) * 7}deg`);
+      }}
+      onPointerLeave={event => {
+        event.currentTarget.style.removeProperty("--tilt-x");
+        event.currentTarget.style.removeProperty("--tilt-y");
+      }}>
       <div className="listing-image-wrap"><Link href={href} aria-label={`${listing.title} ilanını aç`}>
         <img className="listing-image" src={listing.image} alt={listing.title} loading="lazy" />
         </Link>{listing.href && <FavoriteButton id={listing.id} />}

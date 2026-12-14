@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Eye, EyeOff, ImageOff, Pencil, Plus, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Heart, ImageOff, Pencil, Plus, Trash2 } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
 
 type ImageRow = { object_path: string; sort_order: number };
@@ -16,6 +16,7 @@ type ListingRow = {
   listing_images: ImageRow[] | null;
 };
 
+type ListingStats = { listing_id: string; visitors: number; favorites: number };
 type ManagedListing = ListingRow & { imageUrl: string | null };
 type ListingFilter = "all" | "active" | "inactive";
 
@@ -28,6 +29,7 @@ const statusLabels: Record<ListingRow["status"], string> = {
 
 export default function MyListingsPage() {
   const [listings, setListings] = useState<ManagedListing[]>([]);
+  const [stats, setStats] = useState<Record<string, ListingStats>>({});
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -62,6 +64,11 @@ export default function MyListingsPage() {
           return { ...listing, imageUrl: signed?.signedUrl ?? null };
         }));
         setListings(mapped);
+        if (mapped.length) {
+          void supabase.rpc("my_listing_stats").then(({ data }) => {
+            if (data) setStats(Object.fromEntries(data.map((row: ListingStats) => [row.listing_id, row])));
+          });
+        }
       } catch (error) {
         setNotice(error instanceof Error ? error.message : "İlanlarınız yüklenemedi.");
       } finally { setLoading(false); }
@@ -112,7 +119,12 @@ export default function MyListingsPage() {
       </div>
       {filteredListings.length === 0 ? <div className="my-listings-empty filtered-empty"><ImageOff/><h2>{filter === "active" ? "Aktif ilanınız bulunmamaktadır." : "Pasif ilanınız bulunmamaktadır."}</h2><p>Diğer ilanlarınızı görmek için farklı bir filtre seçebilirsiniz.</p></div> : <div className="managed-listing-grid">{filteredListings.map((listing) => <article className="managed-listing-card" key={listing.id}>
       <div className="managed-listing-image">{listing.imageUrl ? <img src={listing.imageUrl} alt={listing.title}/> : <ImageOff/>}<span className={`listing-status status-${listing.status}`}>{statusLabels[listing.status]}</span></div>
-      <div className="managed-listing-body"><div><h2>{listing.title}</h2><p>{listing.city} · {new Intl.DateTimeFormat("tr-TR").format(new Date(listing.created_at))}</p></div><strong>{new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" }).format(Number(listing.price))}</strong>
+      <div className="managed-listing-body"><div><h2>{listing.status === "published" ?
+        <Link href={`/ilan-detay/?id=${listing.id}`}>{listing.title}</Link> : listing.title}</h2><p>{listing.city} · {new Intl.DateTimeFormat("tr-TR").format(new Date(listing.created_at))}</p></div><strong>{new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" }).format(Number(listing.price))}</strong>
+        {stats[listing.id] && <div className="listing-stats">
+          <span title="Giriş yapan tekil ziyaretçiler"><Eye size={16} /> {stats[listing.id].visitors} tekil üye</span>
+          <span><Heart size={16} /> {stats[listing.id].favorites} favori</span>
+        </div>}
         <div className="managed-listing-actions"><Link className="manage-button" href={`/ilan-duzenle/?id=${encodeURIComponent(listing.id)}`}><Pencil/> Düzenle</Link>{listing.status !== "sold" && <button className="manage-button" disabled={busyId === listing.id} onClick={() => void toggleListing(listing)}>{listing.status === "published" ? <EyeOff/> : <Eye/>}{listing.status === "published" ? "Pasife al" : "Yayınla"}</button>}<button className="manage-button danger" disabled={busyId === listing.id} onClick={() => void deleteListing(listing)}><Trash2/> Sil</button></div>
       </div>
     </article>)}</div>}</>}

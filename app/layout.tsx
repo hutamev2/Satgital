@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Header } from "@/components/Header";
+import "@fontsource-variable/dm-sans";
 import "./globals.css";
 import "./redesign.css";
+import "./market.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://satgital.com.tr"),
@@ -37,7 +39,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <div><strong>Satgital</strong><LinkList items={[[ "Hakkımızda", "/yardim/#hakkimizda"], ["Nasıl Çalışır?", "/#nasil-calisir"], ["Güvenli Alışveriş", "/yardim/#alisveris"], ["Fiyat karşılaştır", "/fiyat-karsilastir/"]]} /></div>
             <div><strong>Destek</strong><LinkList items={[["Yardım Merkezi", "/yardim/"], ["Kullanım Koşulları", "/yardim/#kullanim"], ["Gizlilik", "/yardim/#gizlilik"]]} /></div>
           </div>
-          <div className="container footer-bottom">© 2026 Satgital. Tasarım prototipi.</div>
+          <div className="container footer-bottom">© 2026 Satgital</div>
         </footer>
       </body>
     </html>

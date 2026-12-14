@@ -1,5 +1,6 @@
 "use client";
 
+import { PurchaseRating } from "@/components/SellerRating";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CheckCircle2, ImageOff, Search, ShoppingBag } from "lucide-react";
@@ -41,6 +42,7 @@ const pageCopy = {
 export function ListingHistoryPage({ mode }: { mode: HistoryMode }) {
   const copy = pageCopy[mode];
   const [orders,setOrders]=useState<Order[]>([]);
+  const [ratings, setRatings] = useState<Record<string, number> | null>(null);
   const [revision,setRevision]=useState(0);
   const [busy,setBusy]=useState(false);
   async function transition(id:string,action:string) {
@@ -73,7 +75,14 @@ export function ListingHistoryPage({ mode }: { mode: HistoryMode }) {
           return {...order,imageUrl:cover?.data?.signedUrl};
         }));
         setOrders(sales);
-        if (mode === "bought") { setListings([]); return; }
+        if (mode === "bought") {
+          setListings([]);
+          if (sales.some(order => order.status === "completed")) {
+            const { data } = await supabase.rpc("my_order_ratings");
+            setRatings(data);
+          }
+          return;
+        }
 
         const { data, error } = await supabase
           .from("listings")
@@ -106,6 +115,8 @@ export function ListingHistoryPage({ mode }: { mode: HistoryMode }) {
       {order.imageUrl && <img width={140} alt={order.title} src={order.imageUrl}/>}<h2>{order.title}</h2><p>{Number(order.amount).toLocaleString("tr-TR")} TL · {orderLabels[order.status]} · {new Date(order.created_at).toLocaleDateString("tr-TR")}</p>
       {mode==="sold" && order.status==="pending" && <button className="manage-button" disabled={busy} onClick={()=>transition(order.id,"accept")}>Kabul et</button>}
       {mode==="sold" && ["pending","accepted"].includes(order.status) && <button className="manage-button" disabled={busy} onClick={()=>transition(order.id,"reject")}>Reddet ve iade et</button>}
+      {mode === "bought" && order.status === "completed" && ratings &&
+        <PurchaseRating orderId={order.id} initial={ratings[order.id]} />}
       {mode==="bought" && order.status==="pending" && <button className="manage-button" disabled={busy} onClick={()=>transition(order.id,"cancel")}>İptal et</button>}
       {mode==="bought" && order.status==="accepted" && <button className="primary-button" disabled={busy} onClick={()=>transition(order.id,"confirm")}>Teslim aldım</button>}
     </article>)}

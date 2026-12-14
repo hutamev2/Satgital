@@ -93,7 +93,7 @@ function Catalog() {
     <main className="catalog-page">
       <section className="catalog-hero">
         <div className="container">
-          <div><span>İlanları keşfet</span><h1>Aradığın ürün burada olabilir.</h1><p>İlanları ara, filtrele ve sana en uygun seçeneği bul.</p></div>
+          <div><h1>{get("category") || "Tüm ilanlar"}</h1><p>Fiyata, konuma ve ürün durumuna göre filtrele.</p></div>
           {params && <form id="catalog-filter" key={params.toString()} className="catalog-main-search" action="/ilanlar/">
             <Search aria-hidden="true" />
             <input name="q" defaultValue={get("q")} aria-label="İlanlarda ara" placeholder="Ne arıyorsun?" />
