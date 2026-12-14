@@ -1,0 +1,53 @@
+.heading, .heading a, .copy small { display: flex; align-items: center; gap: 7px; }
+.heading { justify-content: space-between; }
+.heading h1 { font-size: clamp(30px,4vw,46px); letter-spacing: -.05em; margin: 0; }
+.heading a { color: var(--highlight); font-weight: 700; font-size: 14px; min-height: 44px; }
+.page :global(.my-listings-empty) > svg { color: #ff789b; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(245px,1fr)); gap: 20px; margin-top: 24px; }
+.card {
+  position: relative;
+  min-width: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  transition: border-color .2s;
+}
+.card:has(a):hover, .card:focus-within { border-color: #568aff; }
+.cover { display: grid; place-items: center; aspect-ratio: 4/3; background: var(--layer); color: var(--sg-muted); }
+.cover img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; }
+.cover { position: relative; }
+.cover span { position: absolute; bottom: 10px; left: 10px; font-size: 12px; font-weight: 700; border-radius: 8px; padding: 6px 10px; color: white; background: #080d1be8; }
+.card button {
+  position: absolute;
+  right: 9px;
+  top: 9px;
+  z-index: 1;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffffff25;
+  border-radius: 50%;
+  color: #ff668e;
+  background: #081128ed;
+  cursor: pointer;
+}
+.card button:hover { background: #412037; }
+.card button:disabled { opacity: .55; }
+.copy { padding: 16px; display: grid; gap: 10px; }
+.copy h2 { font-size: 17px; line-height: 1.35; margin: 0; overflow-wrap: anywhere; }
+.copy a::after { content: ""; position: absolute; inset: 0; }
+.copy strong { font-size: 21px; letter-spacing: -.03em; color: var(--highlight); overflow-wrap: anywhere; }
+.copy small { color: var(--sg-muted); }
+@media(max-width: 600px) {
+  .page { padding-top: 26px; }
+  .grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 18px; }
+  .cover { aspect-ratio: 1; }
+  .card { border-radius: 14px; }
+  .card button { right: 6px; top: 6px; width: 38px; height: 38px; }
+  .copy { padding: 12px; gap: 7px; }
+  .copy h2 { font-size: 14px; }
+  .copy strong { font-size: 17px; }
+  .copy small { font-size: 12px; }
+}

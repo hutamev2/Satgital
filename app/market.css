@@ -539,3 +539,26 @@ body :is(.status-draft,.status-archived,.managed-listing-image,.admin-listing-im
 body .favorite-button, body .detail-gallery-main > .favorite-button,
 body .redesign-listing-card .favorite-button { background: #0b1429e8; color: #e3ecff; }
 body .favorite-button.is-saved svg { color: #ff7091; }
+
+/* Account navigation and listing management */
+.account-panel .account-settings > svg:first-child { color: var(--highlight); }
+.account-panel :is(.account-settings,.account-tabs a,.account-tabs button):hover {
+  color: var(--sg-text);
+  background: var(--sg-sky);
+}
+.account-panel .account-tabs a[href^="/favorilerim"] > svg:first-child { color: #ff789b; }
+body .listing-filters { margin-top: 22px; }
+body .listing-filters button:hover { background: var(--layer); color: var(--sg-text); }
+body .listing-filters button.active { background: #204692; color: white; }
+body .listing-filters button.active span { background: #ffffff25; color: white; }
+body .offer-card { padding: 22px; border-radius: 18px; gap: 14px; }
+body .offer-card h2 { font-size: 18px; }
+body .offer-card p strong { color: var(--highlight); font-size: 22px; }
+body .offer-card .manage-button { background: var(--sg-sky); color: #bfd6ff; }
+body .managed-listing-body > strong, body .preview-price { color: var(--highlight); }
+@media(max-width:600px) {
+  body .listing-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  body .listing-filters button { flex-shrink: 0; padding-inline: 8px; gap: 5px; font-size: 12px; }
+  .page-shell:has(.listing-filters,.page-intro) { padding-top: 26px; }
+  .page-shell .page-intro h1 { font-size: 30px; letter-spacing: -.05em; }
+}
