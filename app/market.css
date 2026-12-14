@@ -308,13 +308,6 @@ body .detail-gallery-main { background: var(--layer); }
 .photo-dialog.zoomed { overflow: auto; display: block; }
 .photo-dialog.zoomed img { width: 200%; max-width: none; height: auto; cursor: zoom-out; }
 .photo-dialog.zoomed button { position: fixed; }
-.market-chart { display: grid; gap: 12px; padding-top: 20px; border-top: 1px solid var(--line); margin-top: 22px; }
-.market-chart h2 { font-size: 1.1rem; margin: 0; }
-.market-chart a, .market-chart small { color: var(--highlight); font-size: .83rem; }
-.market-bar { display: grid; gap: 7px; font-size: .87rem; }
-.market-bar > div { display: flex; justify-content: space-between; gap: 10px; }
-.market-bar i { height: 7px; border-radius: 5px; background: #437dff; }
-.market-bar + .market-bar i { background: #1cbda5; }
 body :is(.mobile-filter-trigger,.detail-share,.manage-button,.secondary-button,.view-toggle,.catalog-results-bar select,.account-panel-title button,.catalog-filters header > button) {
   background: var(--panel);
   color: var(--sg-text);
@@ -374,7 +367,7 @@ body .offer-card { display: grid; gap: 10px; align-content: start; }
 .offer-card > p strong { color: var(--sg-text); font-size: 1.2rem; }
 .offer-list { grid-template-columns: repeat(auto-fit,minmax(min(100%,310px),1fr)); }
 :root:not([data-theme="light"]) :is(.auth-page,.page-shell,.purchase-drawer,.account-panel,.sell-page) :is(h1,h2,h3,h4,label,legend,.purchase-total,.purchase-product strong,.purchase-balance strong,.purchase-summary strong,.account-identity strong) { color: var(--sg-text); }
-:root:not([data-theme="light"]) :is(.sell-page,.page-shell,.auth-page,.purchase-drawer) :is(.form-note,.category-picker-layout,.main-category-list button,.subcategory-list button,.upload-box,.chat-compose,.purchase-balance,.purchase-summary,.purchase-product,.preview-gallery,.price-help,.auth-switch,.listing-preview,.sell-stepper) {
+:root:not([data-theme="light"]) :is(.sell-page,.page-shell,.auth-page,.purchase-drawer) :is(.form-note,.category-picker-layout,.main-category-list button,.subcategory-list button,.upload-box,.chat-compose,.purchase-balance,.purchase-summary,.purchase-product,.preview-gallery,.auth-switch,.listing-preview,.sell-stepper) {
   border-color: var(--line);
   background-color: var(--layer);
   color: var(--sg-text);

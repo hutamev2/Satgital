@@ -74,7 +74,6 @@ export function Header() {
         <nav className="desktop-nav" aria-label="Ana menü">
           <Link href="/#kategoriler"><Grid3X3 size={17} /> Kategoriler</Link>
           <Link href="/ilanlar">Keşfet</Link>
-          <Link href="/fiyat-karsilastir/">Fiyat karşılaştır</Link>
         </nav>
         <div className="header-actions">
           <button className="theme-toggle" aria-label={dark ? "Açık temaya geç" : "Koyu temaya geç"} onClick={toggleTheme}>
@@ -92,7 +91,6 @@ export function Header() {
       </div>
       {menuOpen && <nav className="mobile-nav" aria-label="Mobil menü">
         <Link href="/ilanlar" onClick={() => setMenuOpen(false)}><Grid3X3 /> İlanları keşfet</Link>
-        <Link href="/fiyat-karsilastir/" onClick={() => setMenuOpen(false)}>Fiyat karşılaştır</Link>
         {signedIn && <Link href="/mesajlar/" onClick={() => setMenuOpen(false)}><MessageCircle /> Mesajlarım {unread > 0 && <span>{unread}</span>}</Link>}
         <Link href="/favorilerim" onClick={() => setMenuOpen(false)}><Heart /> Favorilerim {favoriteCount > 0 && <span>{favoriteCount}</span>}</Link>
         {!signedIn && <Link href="/giris" onClick={() => setMenuOpen(false)}><UserRound /> Giriş yap</Link>}

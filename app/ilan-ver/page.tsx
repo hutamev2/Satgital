@@ -4,7 +4,6 @@ import { uploadPhoto } from "@/lib/listing-images";
 import { ListingAssistant } from "@/components/ListingAssistant";
 import { cities } from "@/lib/cities";
 import { ListingPriceField } from "@/components/ListingPriceField";
-import { PriceComparison } from "@/components/PriceComparison";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Building2, Camera, Check, ChevronRight, ImagePlus, Info, Search, X } from "lucide-react";
@@ -186,7 +185,6 @@ export default function SellPage() {
           </section>
         )}
           <div key={draftId} hidden={activeStep === 0}>
-          <details hidden={activeStep !== 1} className="price-help"><summary>Ürünümün fiyatını karşılaştır</summary><PriceComparison photo={images[0]?.file} /></details>
           <form className="sell-form" onSubmit={publishListing}>
             <div hidden={activeStep !== 1}><div className="sell-form">
             <button className="step-back" type="button" onClick={() => setActiveStep(Math.max(0, activeStep - 1))}><ArrowLeft /> Önceki adıma dön</button>

@@ -76,11 +76,6 @@ function Detail({id}: {id:string | null}) {
               {shareMessage && <p className="share-status" role="status">{shareMessage}</p>}
               <div className="detail-description"><h2>İlan açıklaması</h2><p>{listing.description}</p></div>
               <div className="redesign-specs"><div><span>Ürün durumu</span><strong>{listing.condition}</strong></div><div><span>Kategori</span><strong>{listing.category}</strong></div><div><span>Teslimat</span><strong>Elden teslim</strong></div></div>
-              {!!listing.amount && <section className="market-chart">
-                <h2>Fiyat karşılaştırması</h2>
-                {similar.length > 0 && <PriceBars amount={listing.amount} similar={similar} />}
-                <Link href={`/fiyat-karsilastir/?q=${encodeURIComponent(listing.title)}`}>Modelin piyasa fiyatını araştır →</Link>
-              </section>}
             </article>
           </section>
 
@@ -95,22 +90,4 @@ function Detail({id}: {id:string | null}) {
       </div>
     </main>
   );
-}
-
-
-function PriceBars({ amount, similar }: { amount: number; similar: Listing[] }) {
-  const prices = similar.map(item => item.amount).filter((value): value is number => !!value);
-  if (!prices.length) return null;
-  const average = prices.reduce((sum, price) => sum + price, 0) / prices.length;
-  const maximum = Math.max(amount, average);
-  return <>
-    {[
-      { label: "Bu ilan", price: amount },
-      { label: `Aynı kategorideki ${prices.length} ilanın ortalaması`, price: average },
-    ].map(({ label, price }) =>
-      <div className="market-bar" key={label}>
-        <div><span>{label}</span><strong>{price.toLocaleString("tr-TR", { maximumFractionDigits: 2 })} TL</strong></div>
-        <i style={{ width: `${price / maximum * 100}%` }} />
-      </div>)}
-  </>;
 }

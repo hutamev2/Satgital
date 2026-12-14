@@ -8,7 +8,7 @@ const thumbnails: Record<string, string> = { telefon: "phone", bilgisayar: "lapt
 
 const steps = [
   { icon: Camera, title: "Fotoğrafları ekle", copy: "Ürününü farklı açılardan göster." },
-  { icon: FileText, title: "Fiyatını belirle", copy: "Benzer ilanları karşılaştır, fiyatını seç." },
+  { icon: FileText, title: "Fiyatını belirle", copy: "Satgital AI önerisini incele, fiyatını belirle." },
   { icon: Send, title: "İlanını yayınla", copy: "Teklifleri incele ve alıcıyla konuş." },
 ];
 
