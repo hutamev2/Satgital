@@ -119,6 +119,7 @@ function Catalog() {
         </aside>
 
         <section className="catalog-results" aria-live="polite">
+          <Link className="manage-button" style={{marginBottom:16}} href="/ornek-ilanlar/">Örnek ilanları incele</Link>
           <div className="catalog-results-bar">
             <div><strong>{loading ? "İlanlar yükleniyor" : `${visibleListings.length} ilan bulundu`}</strong>{get("q") && <span>“{get("q")}” araması</span>}</div>
             <div className="catalog-controls">
