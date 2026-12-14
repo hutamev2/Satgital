@@ -1,9 +1,10 @@
 "use client";
 
 import { PurchaseRating, type Review } from "@/components/SellerRating";
+import "./history.css";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CheckCircle2, ImageOff, Search, ShoppingBag } from "lucide-react";
+import { CheckCircle2, Package, ShoppingBag, Store, Clock3, CircleX, ArrowRight, ChevronDown } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
 
 type HistoryMode = "bought" | "sold";
@@ -108,24 +109,74 @@ export function ListingHistoryPage({ mode }: { mode: HistoryMode }) {
     })();
   }, [mode,revision]);
 
-  return <main className="page-shell my-listings-page"><div className="container">
-    <div className="my-listings-header"><div className="page-intro"><span className="section-kicker">{copy.kicker}</span><h1>{copy.title}</h1><p>{copy.description}</p></div><Link className="primary-button" href="/ilanlar"><Search size={18}/> İlanları keşfet</Link></div>
+  const [filter,setFilter]=useState("all");
+  const buying = mode === "bought";
+  const rows = [
+    ...orders.map(order=>({...order, manual:false})),
+    ...listings.map(item=>({
+      ...item, manual:true, amount:Number(item.price), status:"completed"
+    }))
+  ].sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
+  const group=(status:string)=>status==="completed"?"done":["pending","accepted"].includes(status)?"open":"closed";
+  const tabs=[["all","Tümü"],["open","Devam eden"],["done","Tamamlanan"],["closed","İptal / Ret"]];
+  const visible=rows.filter(row=>filter==="all" || group(row.status)===filter);
+  const amount=(value:number)=>value.toLocaleString("tr-TR",{maximumFractionDigits:2})+" TL";
+  const total=orders.reduce((sum,row)=>row.status==="completed"?sum+Number(row.amount):sum,0);
+  const Icon=buying?ShoppingBag:Store;
+
+  return <main className="page-shell orders-page"><div className="container order-wrap">
+    <nav aria-label="İşlem geçmişi" className="order-switch">
+      <Link href="/aldigim-ilanlar/" aria-current={buying?"page":undefined}><ShoppingBag/> Alışlarım</Link>
+      <Link href="/sattigim-ilanlar/" aria-current={!buying?"page":undefined}><Store/> Satışlarım</Link>
+    </nav>
+    <section className="order-hero">
+      <div><h1>{copy.title}</h1>
+        <span>{buying?"Tamamlanan alışveriş tutarı":"Tamamlanan sipariş tutarı"}</span>
+        <strong>{loading || notice && !rows.length ? "—" : amount(total)}</strong>
+      </div>
+      <div className="order-symbol"><Icon strokeWidth={1.45}/></div>
+    </section>
     {notice && <p className="form-note" role="status">{notice}</p>}
-    {orders.map(order=><article className="form-section" key={order.id}>
-      {order.imageUrl && <img width={140} alt={order.title} src={order.imageUrl}/>}<h2>{order.title}</h2><p>{Number(order.amount).toLocaleString("tr-TR")} TL · {orderLabels[order.status]} · {new Date(order.created_at).toLocaleDateString("tr-TR")}</p>
-      {mode==="sold" && order.status==="pending" && <button className="manage-button" disabled={busy} onClick={()=>transition(order.id,"accept")}>Kabul et</button>}
-      {mode==="sold" && ["pending","accepted"].includes(order.status) && <button className="manage-button" disabled={busy} onClick={()=>transition(order.id,"reject")}>Reddet ve iade et</button>}
-      {mode === "bought" && order.status === "completed" && ratings &&
-        <PurchaseRating orderId={order.id} initial={ratings[order.id]} />}
-      {mode==="bought" && order.status==="pending" && <button className="manage-button" disabled={busy} onClick={()=>transition(order.id,"cancel")}>İptal et</button>}
-      {mode==="bought" && order.status==="accepted" && <button className="primary-button" disabled={busy} onClick={()=>transition(order.id,"confirm")}>Teslim aldım</button>}
-    </article>)}
-    {loading ? <div className="my-listings-empty"><p>İlan geçmişiniz yükleniyor...</p></div> : listings.length === 0 && (notice || orders.length>0) ? null : listings.length === 0 ? <div className="my-listings-empty">{mode === "bought" ? <ShoppingBag/> : <CheckCircle2/>}<h2>{copy.emptyTitle}</h2><p>{copy.emptyText}</p><Link className="primary-button" href={mode === "bought" ? "/ilanlar" : "/ilanlarim"}>{mode === "bought" ? <Search size={18}/> : <CheckCircle2 size={18}/>} {mode === "bought" ? "İlanları keşfet" : "İlanlarıma git"}</Link></div> : <>
-      <div className="listing-filters history-filter" aria-label="Satılan ilan özeti"><button className="active" type="button" aria-pressed="true">Tümü <span>{listings.length}</span></button></div>
-      <div className="managed-listing-grid">{listings.map((listing) => <article className="managed-listing-card" key={listing.id}>
-        <div className="managed-listing-image">{listing.imageUrl ? <img src={listing.imageUrl} alt={listing.title}/> : <ImageOff/>}<span className="listing-status status-sold">Satıldı</span></div>
-        <div className="managed-listing-body"><div><h2>{listing.title}</h2><p>{listing.city} · {new Intl.DateTimeFormat("tr-TR").format(new Date(listing.created_at))}</p></div><strong>{new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" }).format(Number(listing.price))}</strong><div className="history-complete"><CheckCircle2/> Satış tamamlandı</div></div>
-      </article>)}</div>
+    {loading ? <p role="status">İşlemler yükleniyor…</p> : !rows.length ?
+      <section className="order-empty"><Package/><h2>{copy.emptyTitle}</h2><p>{copy.emptyText}</p>
+        <Link className="primary-button" href={buying?"/ilanlar/":"/ilanlarim/"}>{buying?"İlanları keşfet":"İlanlarımı yönet"}<ArrowRight size={17}/></Link>
+      </section> : <>
+      <div className="order-filters" role="group" aria-label="İşlem durumu">
+        {tabs.map(([id,label])=><button key={id} aria-pressed={filter===id} onClick={()=>setFilter(id)}>
+          {label} <b>{id==="all"?rows.length:rows.filter(row=>group(row.status)===id).length}</b>
+        </button>)}
+      </div>
+      {!visible.length && <p role="status">Bu durumda bir işlem yok.</p>}
+      {visible.map(row=>{
+        const state=group(row.status);
+        const Status=state==="done"?CheckCircle2:state==="open"?Clock3:CircleX;
+        return <article className="order-card" key={row.id}>
+          <header><span className={"order-state "+state}><Status size={15}/>{row.manual?"Satıldı":orderLabels[row.status]}</span>
+            <time dateTime={row.created_at}>{new Date(row.created_at).toLocaleDateString("tr-TR",{day:"numeric",month:"short",year:"numeric"})}</time>
+          </header>
+          <div className="order-product">
+            <div>{row.imageUrl?<img src={row.imageUrl} alt=""/>:<Package size={32}/>}</div>
+            <section><small>{row.manual?"İlan":"Sipariş"} #{row.id.slice(0,8).toUpperCase()}</small>
+              <h2>{row.title}</h2><strong>{amount(Number(row.amount))}</strong>
+            </section>
+          </div>
+          {state==="open" && <footer>
+            <p>{row.status==="pending"?(buying?"Satıcının siparişini onaylaması bekleniyor.":"Siparişi onaylayarak teslimata geçebilirsin."):
+              (buying?"Ürünü kontrol ettikten sonra teslim aldığını onayla.":"Alıcı teslimatı onayladığında ödeme hesabına geçer.")}</p>
+            <div>
+              {!buying && row.status==="pending" && <button className="primary-button" disabled={busy} onClick={()=>transition(row.id,"accept")}>Kabul et</button>}
+              {!buying && <button className="manage-button" disabled={busy} onClick={()=>transition(row.id,"reject")}>Reddet ve iade et</button>}
+              {buying && row.status==="pending" && <button className="manage-button" disabled={busy} onClick={()=>transition(row.id,"cancel")}>İptal et</button>}
+              {buying && row.status==="accepted" && <button className="primary-button" disabled={busy} onClick={()=>transition(row.id,"confirm")}>Teslim aldım</button>}
+            </div>
+          </footer>}
+          {buying && state==="done" && ratings && <details>
+            <summary>{ratings[row.id]?`Değerlendirmen · ${ratings[row.id].stars}/5`:"Satıcıyı değerlendir"}<ChevronDown size={18}/></summary>
+            <PurchaseRating orderId={row.id} initial={ratings[row.id]} />
+          </details>}
+          {row.manual && <small>Satıldı olarak işaretlendi · İlan fiyatı toplama dahil değil</small>}
+        </article>;
+      })}
     </>}
   </div></main>;
 }
