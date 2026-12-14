@@ -1,9 +1,10 @@
 "use client";
 
 import {AdminCredit, type CreditUser} from "@/components/AdminCredit";
+import styles from "./admin.module.css";
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
-import { Archive, CheckCircle2, CircleDollarSign, ImageOff, KeyRound, LayoutDashboard, LogOut, ShieldCheck, ShoppingBag, Trash2, Users } from "lucide-react";
+import { Archive, CheckCircle2, CircleDollarSign, ImageOff, ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole, UserRound, LayoutDashboard, LogOut, ShieldCheck, ShoppingBag, Trash2, Users } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
 
 type ListingStatus = "draft" | "published" | "sold" | "archived";
@@ -29,6 +30,7 @@ function formatSupabaseError(value: unknown, fallback: string) {
 }
 
 export default function AdminPage() {
+  const [visible, setVisible] = useState(false);
   const [authorized, setAuthorized] = useState(false);
   const [checking, setChecking] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -91,7 +93,7 @@ export default function AdminPage() {
     const values = new FormData(event.currentTarget);
     const username = String(values.get("username") ?? "").trim();
     const password = String(values.get("password") ?? "");
-    if (username.toLocaleLowerCase("tr-TR") !== "admin") { setError("Kullanıcı adı veya şifre hatalı."); setLoading(false); return; }
+    if (username.toLowerCase() !== "admin") { setError("Kullanıcı adı veya şifre hatalı."); setLoading(false); return; }
     const supabase = getSupabase();
     if (!supabase) { setError("Güvenli bağlantı kurulamadı."); setLoading(false); return; }
     const { error: signInError } = await supabase.auth.signInWithPassword({ email: "admin@satgital.com.tr", password });
@@ -99,7 +101,7 @@ export default function AdminPage() {
       if (!signInError) await supabase.auth.signOut();
       setError("Kullanıcı adı veya şifre hatalı."); setLoading(false); return;
     }
-    setAuthorized(true); setLoading(false); await loadDashboard();
+    setVisible(false); setAuthorized(true); setLoading(false); await loadDashboard();
   }
 
   async function updateStatus(listing: AdminListing, status: ListingStatus) {
@@ -134,26 +136,60 @@ export default function AdminPage() {
     setAuthorized(false); setListings([]); setNotice("");
   }
 
-  if (checking) return <main className="admin-login-page"><p>Yetki doğrulanıyor...</p></main>;
+  if (checking) return <main className={styles.login}><p role="status">Yetki doğrulanıyor…</p></main>;
 
-  if (!authorized) return <main className="admin-login-page"><section className="admin-login-card">
-    <Link href="/" className="brand auth-brand"><img className="brand-logo" src="/brand/satgital-logo.png" width="859" height="216" alt="Satgital"/></Link>
-    <span className="admin-secure-label"><ShieldCheck/> Güvenli yönetici girişi</span><div><h1>Admin Paneli</h1><p>Yönetim araçlarına erişmek için yetkili hesabınla giriş yap.</p></div>
-    <form onSubmit={login}><label>Kullanıcı adı<input name="username" autoComplete="username" required defaultValue="Admin"/></label><label>Şifre<div className="icon-input"><KeyRound/><input name="password" type="password" autoComplete="current-password" minLength={12} required placeholder="Güvenli şifreniz"/></div></label>{error && <p className="upload-error" role="alert">{error}</p>}<button className="primary-button full-button" disabled={loading} type="submit">{loading ? "Doğrulanıyor..." : "Giriş yap"} <ShieldCheck/></button></form>
-    <p className="admin-login-note">Parola uygulama kodunda tutulmaz; Supabase Auth ve RLS ile doğrulanır.</p>
-  </section></main>;
+  if (!authorized) return (
+    <main className={styles.login}>
+      <section className={styles.card}>
+        <div className={styles.cover}>
+          <Link href="/"><img src="/brand/satgital-logo.png" alt="Satgital" width="150" height="38" /></Link>
+          <div className={styles.art} aria-hidden="true" />
+          <div className={styles.caption}>
+            <h2>Yönetim merkezi</h2>
+            <p>İlanları, kullanıcıları ve bakiyeleri tek bir panelden yönet.</p>
+          </div>
+        </div>
+        <div className={styles.content}>
+          <span className={styles.badge}><ShieldCheck size={16} /> Yetkili erişimi</span>
+          <h1>Yönetici girişi</h1>
+          <p>Devam etmek için hesap bilgilerini gir.</p>
+          <form onSubmit={login}>
+            <label htmlFor="admin-name">Kullanıcı adı</label>
+            <div className={styles.field}>
+              <UserRound />
+              <input id="admin-name" name="username" autoComplete="username" required defaultValue="admin" />
+            </div>
+            <label htmlFor="admin-password">Şifre</label>
+            <div className={styles.field}>
+              <LockKeyhole />
+              <input id="admin-password" name="password" type={visible ? "text" : "password"}
+                autoComplete="current-password" required placeholder="Şifreni gir" />
+              <button type="button" aria-label={visible ? "Şifreyi gizle" : "Şifreyi göster"} onClick={() => setVisible(!visible)}>
+                {visible ? <EyeOff /> : <Eye />}
+              </button>
+            </div>
+            {error && <p role="alert">{error}</p>}
+            <button className={styles.submit} disabled={loading} type="submit">
+              {loading ? "Doğrulanıyor…" : "Giriş yap"} <ArrowRight size={19} />
+            </button>
+          </form>
+          <Link className={styles.back} href="/"><ArrowLeft size={16} /> Siteye dön</Link>
+        </div>
+      </section>
+    </main>
+  );
 
   const activeCount = listings.filter((listing) => listing.status === "published").length;
   const passiveCount = listings.filter((listing) => listing.status === "archived" || listing.status === "draft").length;
   const soldCount = listings.filter((listing) => listing.status === "sold").length;
 
-  return <main className="admin-page"><div className="container admin-shell">
+  return <main className={`admin-page ${styles.panel}`}><div className="container admin-shell">
     <header className="admin-topbar"><Link href="/" className="brand"><img className="brand-logo" src="/brand/satgital-logo.png" width="859" height="216" alt="Satgital"/></Link><span><ShieldCheck/> Yönetici oturumu</span><div><Link className="secondary-button" href="/"><LayoutDashboard/> Siteye dön</Link><button className="admin-logout-button" onClick={() => void logout()}><LogOut/> Çıkış</button></div></header>
-    <section className="admin-hero"><div><span className="section-kicker">Yönetim merkezi</span><h1>Kontrol sende.</h1><p>Kullanıcı bakiyelerini, ilanları ve platform hareketlerini tek yerden yönet.</p></div><span className="admin-live-badge"><i/> Sistem aktif</span></section>
+    <section className="admin-hero"><div><span className="section-kicker">Yönetim merkezi</span><h1>Genel bakış</h1><p>Kullanıcı bakiyelerini ve ilanları yönet.</p></div><a className={styles.jump} href="#ilanlar"><ShoppingBag size={17}/> İlanlara git</a></section>
     {error && <p className="upload-error" role="alert">{error}</p>}{notice && <p className="form-note" role="status">{notice}</p>}
     <section className="admin-stats"><article><span><Users/></span><div><small>Toplam kullanıcı</small><strong>{userCount}</strong></div></article><article><span><ShoppingBag/></span><div><small>Tüm ilanlar</small><strong>{listings.length}</strong></div></article><article><span><CheckCircle2/></span><div><small>Aktif ilan</small><strong>{activeCount}</strong></div></article><article><span><Archive/></span><div><small>Pasif ilan</small><strong>{passiveCount}</strong></div></article><article><span><CircleDollarSign/></span><div><small>Tamamlanan satış</small><strong>{soldCount}</strong></div></article></section>
     <AdminCredit users={users}/>
-    <section className="admin-listings"><div className="admin-section-title"><div><h2>İlan yönetimi</h2><p>Tüm ilanları incele, durumunu değiştir veya kaldır.</p></div><span>{loading ? "Yükleniyor..." : `${listings.length} ilan`}</span></div>
+    <section id="ilanlar" className="admin-listings"><div className="admin-section-title"><div><h2>İlan yönetimi</h2><p>Tüm ilanları incele, durumunu değiştir veya kaldır.</p></div><span>{loading ? "Yükleniyor..." : `${listings.length} ilan`}</span></div>
       {!loading && listings.length === 0 ? <div className="my-listings-empty"><ImageOff/><h2>Henüz ilan bulunmamaktadır.</h2></div> : <div className="admin-listing-grid">{listings.map((listing) => <article className="admin-listing-card" key={listing.id}><div className="admin-listing-image">{listing.imageUrl ? <img src={listing.imageUrl} alt={listing.title}/> : <ImageOff/>}<span className={`listing-status status-${listing.status}`}>{statusLabels[listing.status]}</span></div><div className="admin-listing-copy"><div><small>{listing.seller_display_name}</small><h3>{listing.title}</h3><p>{listing.city} · {new Intl.DateTimeFormat("tr-TR").format(new Date(listing.created_at))}</p></div><strong>{new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" }).format(Number(listing.price))}</strong><div className="admin-listing-actions"><label>Durum<select value={listing.status} disabled={busyId === listing.id} onChange={(event) => void updateStatus(listing, event.target.value as ListingStatus)}><option value="draft">Taslak</option><option value="published">Aktif</option><option value="archived">Pasif</option><option value="sold">Satıldı</option></select></label><button className="manage-button danger" disabled={busyId === listing.id} onClick={() => void deleteListing(listing)}><Trash2/> Sil</button></div></div></article>)}</div>}
     </section>
   </div></main>;
