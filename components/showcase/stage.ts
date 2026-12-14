@@ -52,22 +52,39 @@ export function mountStage(canvas: HTMLCanvasElement, kind: Product, interactive
   let hover = 0;
   let drag = false;
   let dirty = true;
-  const interactive = () => interactiveOnly || reduced.matches;
+  let angle = 0;
+  let lift = 0;
+  let pitch = 0;
+  let velocity = 0;
+  let previousMove = 0;
+  const interactive = () => interactiveOnly || reduced.matches || canvas.dataset.paused === "true";
 
   function draw(time: number) {
     frame = 0;
     if (!inView || document.hidden) return;
     if (time - last >= 1000 / 32 || dirty) {
+      const dt = Math.min(64, time - last);
       last = time;
-      const drift = interactive() || drag ? 0 : 1;
-      pivot.rotation.y = turn + drift * (hover * .35 + Math.sin(time * .0006) * .085);
-      pivot.position.y = drift * Math.sin(time * .0013) * .052;
-      pivot.rotation.x = drift * Math.min(.26, window.scrollY / 2200);
+      if (!interactive() && !drag) {
+        const progress = Math.min(1, Math.max(0, window.scrollY / canvas.clientHeight));
+        const ease = 1 - Math.exp(-dt / 125);
+        angle += (progress * 1.36 + hover * .52 + Math.sin(time * .0008) * .18 - angle) * ease;
+        pitch += (progress * .24 - pitch) * ease;
+        lift += (Math.sin(time * .0015) * .084 - lift) * ease;
+      }
+      if (reduced.matches || canvas.dataset.paused === "true") velocity = 0;
+      if (!drag && Math.abs(velocity) > .0001) {
+        turn += velocity * dt;
+        velocity *= Math.exp(-dt / 180);
+      }
+      pivot.rotation.y = turn + angle;
+      pivot.position.y = lift;
+      pivot.rotation.x = pitch;
       renderer.render(scene, camera);
       canvas.dataset.ready = "true";
       dirty = false;
     }
-    if (!interactive() && !drag) frame = requestAnimationFrame(draw);
+    if (!drag && (!interactive() || Math.abs(velocity) > .0001)) frame = requestAnimationFrame(draw);
   }
   function refresh() {
     dirty = true;
@@ -84,6 +101,7 @@ export function mountStage(canvas: HTMLCanvasElement, kind: Product, interactive
     refresh();
   });
   size.observe(canvas);
+  canvas.addEventListener("motionchange", refresh);
   const visibility = new IntersectionObserver(entries => {
     inView = entries[0].isIntersecting;
     refresh();
@@ -94,6 +112,8 @@ export function mountStage(canvas: HTMLCanvasElement, kind: Product, interactive
   canvas.onpointerdown = e => {
     if (!e.isPrimary) return;
     drag = true;
+    velocity = 0;
+    previousMove = e.timeStamp;
     start = e.clientX;
     canvas.setPointerCapture(e.pointerId);
     refresh();
@@ -101,16 +121,25 @@ export function mountStage(canvas: HTMLCanvasElement, kind: Product, interactive
   canvas.onpointermove = e => {
     if (!e.isPrimary) return;
     if (drag) {
-      turn += (e.clientX - start) * 6 / canvas.clientWidth;
+      const delta = (e.clientX - start) * 6 / canvas.clientWidth;
+      turn += delta;
+      velocity = Math.min(.006, Math.max(-.006, delta / Math.max(12, e.timeStamp - previousMove)));
+      previousMove = e.timeStamp;
       start = e.clientX;
       refresh();
     } else hover = e.offsetX / canvas.clientWidth - .5;
   };
-  canvas.onlostpointercapture = () => { drag = false; hover = 0; refresh(); };
+  canvas.onlostpointercapture = e => {
+    if (e.timeStamp - previousMove > 80) velocity = 0;
+    drag = false;
+    hover = 0;
+    refresh();
+  };
   canvas.onpointerleave = () => { hover = 0; };
   canvas.onkeydown = event => {
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
+      velocity = 0;
       turn += event.key === "ArrowLeft" ? -.35 : .35;
       refresh();
     }
@@ -118,6 +147,7 @@ export function mountStage(canvas: HTMLCanvasElement, kind: Product, interactive
   return () => {
     cancelAnimationFrame(frame);
     size.disconnect();
+    canvas.removeEventListener("motionchange", refresh);
     visibility.disconnect();
     document.removeEventListener("visibilitychange", refresh);
     reduced.removeEventListener("change", refresh);

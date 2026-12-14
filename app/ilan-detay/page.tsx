@@ -8,7 +8,7 @@ import { ListingOffers } from "@/components/ListingOffers";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { ArrowLeft, CalendarDays, MapPin, MessageCircle, Share2, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowLeft, CalendarDays, MapPin, MessageCircle, Share2, ShieldCheck, UserRound, ChevronRight } from "lucide-react";
 import type { Listing } from "@/lib/data";
 import { fetchPublishedListing, fetchSimilarListings } from "@/lib/live-listings";
 
@@ -86,7 +86,7 @@ function Detail({id}: {id:string | null}) {
 
           <aside className="redesign-seller-card">
             <span className="detail-price-label">Satış fiyatı</span><strong className="detail-price">{listing.price}</strong>
-            <div className="seller-profile"><div className="seller-avatar"><UserRound /></div><div><strong>{listing.sellerName ?? "Satgital Kullanıcısı"}</strong><SellerRating listingId={listing.id} /></div></div>
+            <Link className="seller-profile seller-link" href={`/satici/?id=${listing.sellerId}`}><div className="seller-avatar"><UserRound /></div><div><strong>{listing.sellerName ?? "Satgital Kullanıcısı"}</strong><SellerRating listingId={listing.id} /><span className="profile-action">Satıcı profilini gör <ChevronRight size={14} /></span></div></Link>
             <div className="detail-cta-stack"><ListingOffers listing={listing} /><Link className="primary-button full-button" href={`/mesajlar/?ilan=${encodeURIComponent(listing.id)}`}><MessageCircle /> Satıcıya mesaj gönder</Link></div>
             <div className="safe-note"><ShieldCheck /><p><strong>Güvenli alışveriş</strong>Ürünü görmeden ödeme yapma. Görüşmeleri Satgital içinde sürdür.</p></div>
           </aside>

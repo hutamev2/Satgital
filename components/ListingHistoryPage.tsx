@@ -1,6 +1,6 @@
 "use client";
 
-import { PurchaseRating } from "@/components/SellerRating";
+import { PurchaseRating, type Review } from "@/components/SellerRating";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CheckCircle2, ImageOff, Search, ShoppingBag } from "lucide-react";
@@ -42,7 +42,7 @@ const pageCopy = {
 export function ListingHistoryPage({ mode }: { mode: HistoryMode }) {
   const copy = pageCopy[mode];
   const [orders,setOrders]=useState<Order[]>([]);
-  const [ratings, setRatings] = useState<Record<string, number> | null>(null);
+  const [ratings, setRatings] = useState<Record<string, Review> | null>(null);
   const [revision,setRevision]=useState(0);
   const [busy,setBusy]=useState(false);
   async function transition(id:string,action:string) {
@@ -78,7 +78,7 @@ export function ListingHistoryPage({ mode }: { mode: HistoryMode }) {
         if (mode === "bought") {
           setListings([]);
           if (sales.some(order => order.status === "completed")) {
-            const { data } = await supabase.rpc("my_order_ratings");
+            const { data } = await supabase.rpc("my_purchase_reviews");
             setRatings(data);
           }
           return;

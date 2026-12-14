@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useRef } from "react";
-import { Grid3X3, Moon, Sun, Heart, MessageCircle, Menu, Plus, UserRound, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Home, Compass, Grid3X3, Moon, Sun, Heart, MessageCircle, Menu, Plus, UserRound, X } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
 import { useMessageNotifications } from "@/lib/use-message-notifications";
 import { AccountPanel } from "./AccountPanel";
 
 export function Header() {
+  const pathname = usePathname().split("/")[1];
   const [dark, setDark] = useState(true);
   useEffect(() => {
     let isDark = true;
@@ -60,7 +62,10 @@ export function Header() {
   },[signedIn]);
 
 
-  return (
+  const sellHref = authReady && !signedIn ? "/giris?reason=listing" : "/ilan-ver";
+  const current = (...pages: string[]) => pages.includes(pathname) ? "page" : undefined;
+
+  return (<>
     <header className="site-header">
       <div className="container header-inner">
         <Link className="brand" href="/" aria-label="Satgital ana sayfa">
@@ -81,7 +86,7 @@ export function Header() {
             ? <button className="login-link auth-button account-trigger" aria-label={`Hesabım, ${name}`} onClick={() => setOpen(true)} aria-haspopup="dialog"><UserRound size={20} /> {name}</button>
             : <Link className="login-link desktop-only" href="/giris"><UserRound size={20} /> Giriş yap</Link>
           )}
-          <Link aria-label="Ücretsiz ilan ver" className="primary-button header-cta" href={authReady && !signedIn ? "/giris?reason=listing" : "/ilan-ver"}><Plus size={19} /> <span>İlan ver</span></Link>
+          <Link aria-label="Ücretsiz ilan ver" className="primary-button header-cta" href={sellHref}><Plus size={19} /> <span>İlan ver</span></Link>
           <button className="mobile-menu" aria-label={menuOpen ? "Menüyü kapat" : "Menüyü aç"} aria-expanded={menuOpen} onClick={() => setMenuOpen((value) => !value)}>{menuOpen ? <X /> : <Menu />}</button>
         </div>
       </div>
@@ -91,9 +96,22 @@ export function Header() {
         {signedIn && <Link href="/mesajlar/" onClick={() => setMenuOpen(false)}><MessageCircle /> Mesajlarım {unread > 0 && <span>{unread}</span>}</Link>}
         <Link href="/favorilerim" onClick={() => setMenuOpen(false)}><Heart /> Favorilerim {favoriteCount > 0 && <span>{favoriteCount}</span>}</Link>
         {!signedIn && <Link href="/giris" onClick={() => setMenuOpen(false)}><UserRound /> Giriş yap</Link>}
-        <Link href={authReady && !signedIn ? "/giris?reason=listing" : "/ilan-ver"} onClick={() => setMenuOpen(false)}><Plus /> Ücretsiz ilan ver</Link>
+        <Link href={sellHref} onClick={() => setMenuOpen(false)}><Plus /> Ücretsiz ilan ver</Link>
       </nav>}
-      {open && <AccountPanel name={name} onClose={() => setOpen(false)} />}
     </header>
+    <nav className="bottom-nav" aria-label="Hızlı erişim" onClick={() => setMenuOpen(false)}>
+      <Link href="/" aria-current={current("")}><Home />Ana sayfa</Link>
+      <Link href="/ilanlar/" aria-current={current("ilanlar","ilan-detay","satici")}><Compass />Keşfet</Link>
+      <Link href={sellHref} className="bottom-add" aria-current={current("ilan-ver")}><span><Plus /></span>İlan ver</Link>
+      <Link href="/mesajlar/" aria-current={current("mesajlar")}><MessageCircle />Mesajlar
+        {unread > 0 && <b aria-label={`${unread} okunmamış mesaj`}>{unread > 99 ? "99+" : unread}</b>}
+      </Link>
+      {signedIn ? <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={open}
+        aria-current={current("ilanlarim","ayarlar","tekliflerim","aldigim-ilanlar","sattigim-ilanlar","bakiye-yukle","favorilerim")}>
+        <UserRound />Hesabım
+      </button> : <Link href="/giris/" aria-current={current("giris")}><UserRound />Giriş yap</Link>}
+    </nav>
+    {open && <AccountPanel name={name} userId={userId} onClose={() => setOpen(false)} />}
+    </>
   );
 }

@@ -71,14 +71,15 @@ function mapListing(row: ListingRow, image = fallbackImage): Listing {
 
 const listingSelect = "id,category_id,title,description,condition,price,city,published_at,seller_id,seller_display_name,categories(name),listing_images(object_path,sort_order)";
 
-export async function fetchPublishedListings(limit?: number) {
+export async function fetchPublishedListings(limit?: number, sellerId?: string) {
   const supabase = getSupabase();
   if (!supabase) throw new Error("Supabase bağlantısı kurulamadı.");
   const rows = new Map<string,Listing>();
   const pageSize = Math.min(limit ?? 100, 100);
   for (let offset = 0; ; offset += pageSize) {
-    const { data, error } = await supabase.from("listings").select(listingSelect)
-      .eq("status", "published").order("published_at", { ascending: false })
+    const query = supabase.from("listings").select(listingSelect).eq("status", "published");
+    if (sellerId) query.eq("seller_id", sellerId);
+    const { data, error } = await query.order("published_at", { ascending: false })
       .order("id").range(offset, Math.min(offset + pageSize, limit ?? Infinity) - 1);
     if (error) throw error;
     for (const card of await mapCards(data as unknown as ListingRow[])) rows.set(card.id,card);

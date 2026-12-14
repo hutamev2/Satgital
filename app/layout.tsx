@@ -4,6 +4,7 @@ import "@fontsource-variable/dm-sans";
 import "./globals.css";
 import "./redesign.css";
 import "./market.css";
+import "./experience.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://satgital.com.tr"),
