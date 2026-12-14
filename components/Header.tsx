@@ -3,26 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Home, Compass, Grid3X3, Moon, Sun, Heart, MessageCircle, Menu, Plus, UserRound, X } from "lucide-react";
+import { Home, Compass, Grid3X3, Heart, MessageCircle, Menu, Plus, UserRound, X } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
 import { useMessageNotifications } from "@/lib/use-message-notifications";
 import { AccountPanel } from "./AccountPanel";
 
 export function Header() {
   const pathname = usePathname().split("/")[1];
-  const [dark, setDark] = useState(true);
-  useEffect(() => {
-    let isDark = true;
-    try { isDark = localStorage.getItem("market-theme") !== "light"; } catch { /* Depolama kapalı. */ }
-    setDark(isDark);
-    document.documentElement.dataset.theme = isDark ? "dark" : "light";
-  }, []);
-  function toggleTheme() {
-    const theme = dark ? "light" : "dark";
-    document.documentElement.dataset.theme = theme;
-    try { localStorage.setItem("market-theme", theme); } catch { /* Yalnızca bu sayfada uygula. */ }
-    setDark(!dark);
-  }
   const [signedIn, setSignedIn] = useState(false);
   const [userId, setUserId] = useState("");
   const unread = useMessageNotifications(userId);
@@ -76,9 +63,6 @@ export function Header() {
           <Link href="/ilanlar">Keşfet</Link>
         </nav>
         <div className="header-actions">
-          <button className="theme-toggle" aria-label={dark ? "Açık temaya geç" : "Koyu temaya geç"} onClick={toggleTheme}>
-            {dark ? <Sun size={20} /> : <Moon size={20} />}
-          </button>
           {signedIn && <Link className="icon-link chat-indicator" href="/mesajlar/" aria-label={`Mesajlarım, ${unread} okunmamış`}><MessageCircle size={20} />{unread > 0 && <b>{unread > 99 ? "99+" : unread}</b>}</Link>}
           <Link className="icon-link favorite-header-link desktop-only" href="/favorilerim" aria-label={`Favorilerim${favoriteCount?` (${favoriteCount})`:""}`}><Heart size={20} />{favoriteCount>0&&<span>{favoriteCount>99?"99+":favoriteCount}</span>}</Link>
           {authReady && (signedIn

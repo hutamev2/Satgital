@@ -8,7 +8,7 @@
   --skyline: #0a1021;
   --soft-shadow: 0 16px 44px #0b184808;
 }
-:root:not([data-theme="light"]) {
+:root {
   color-scheme: dark;
   --sg-canvas: #080d1b;
   --sg-border: #232f48;
@@ -42,19 +42,8 @@ body { font-family: "DM Sans Variable", sans-serif; }
   filter: brightness(0) invert(1) drop-shadow(0 2px 0 #4774cb80);
 }
 .site-header .desktop-nav a, .site-header :is(.login-link, .icon-link) { color: #d5deef; font-size: .92rem; }
-.site-header :is(.desktop-nav a, .login-link, .icon-link, .theme-toggle):hover { background: #ffffff0e; color: white; }
+.site-header :is(.desktop-nav a, .login-link, .icon-link):hover { background: #ffffff0e; color: white; }
 .site-header .header-actions { gap: 6px; }
-.header-actions .theme-toggle {
-  color: #d5deef;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  border: none;
-  background: transparent;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-}
 .site-header .mobile-menu { background: #ffffff0e; color: white; }
 .site-header .mobile-nav { color: var(--sg-text); background: var(--panel); }
 .site-header .header-cta { margin-left: 12px; min-height: 43px; font-size: .92rem; }
@@ -119,7 +108,8 @@ body { font-family: "DM Sans Variable", sans-serif; }
   align-items: center;
   gap: 13px;
   padding: 7px 7px 7px 20px;
-  background: #fff;
+  background: var(--panel);
+  border: 1px solid #364b72;
   box-shadow: 0 12px 34px #02071940;
   border-radius: 17px;
   max-width: 555px;
@@ -133,11 +123,10 @@ body { font-family: "DM Sans Variable", sans-serif; }
   min-width: 0;
   flex: 1;
   font-size: 1rem;
-  color: #0b1733;
+  color: var(--sg-text);
   outline: 0;
-  color-scheme: light;
 }
-.market-search input::placeholder { color: #6a7890; }
+:is(.market-search, .catalog-main-search) input::placeholder { color: var(--sg-muted); }
 .market-search .primary-button { min-height: 49px; padding-inline: 25px; }
 .search-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 19px; }
 .search-links svg { color: #73c5ff; }
@@ -262,8 +251,8 @@ body { font-family: "DM Sans Variable", sans-serif; }
 }
 .site-footer { background: #060b16; }
 .catalog-hero h1 { font-size: clamp(1.8rem,3.1vw,3.1rem); }
-.catalog-main-search { color-scheme: light; }
-.catalog-main-search input { color: #121e38; }
+.catalog-main-search { background: var(--panel); border: 1px solid #364b72; }
+.catalog-main-search input { color: var(--sg-text); }
 .page-shell, .market-home, .auth-page, .catalog-page, .redesign-detail-page, .account-panel,
 .sell-page, .admin-page { background-color: var(--sg-canvas); color: var(--sg-text); }
 body .redesign-listing-card,
@@ -352,10 +341,10 @@ body .auth-card .icon-input { background: var(--layer); border: 1px solid var(--
 body .auth-card { padding: clamp(18px,4vw,32px); border-radius: 24px; border: 1px solid var(--line); gap: 24px; margin-block: auto; }
 .auth-page { padding-block: 22px; }
 .auth-visual { margin-block: -22px; background: url("/showcase/controller.webp") center 10% / auto 46% no-repeat, radial-gradient(ellipse at 60% 25%,#2153b5,transparent 69%), #091227; }
-:root:not([data-theme="light"]) .auth-brand img { filter: brightness(0) invert(1); }
+:root .auth-brand img { filter: brightness(0) invert(1); }
 body .auth-card .icon-input input::placeholder { color: var(--sg-muted); font-weight: 450; }
-:root:not([data-theme="light"]) .auth-page .auth-card p.auth-switch { background: transparent; }
-:root:not([data-theme="light"]) .mobile-nav a svg { color: var(--highlight); }
+:root .auth-page .auth-card p.auth-switch { background: transparent; }
+:root .mobile-nav a svg { color: var(--highlight); }
 body .gallery-options button[aria-pressed="true"] { color: white; border-color: #205ce0; background: #205ce0; }
 .product-view canvas[hidden] { display: none; }
 body .sell-page .sell-form :is(input,textarea,select):focus { outline: 2px solid var(--highlight); box-shadow: none; }
@@ -366,18 +355,18 @@ body .offer-card { display: grid; gap: 10px; align-content: start; }
 .offer-card > p { color: var(--label); }
 .offer-card > p strong { color: var(--sg-text); font-size: 1.2rem; }
 .offer-list { grid-template-columns: repeat(auto-fit,minmax(min(100%,310px),1fr)); }
-:root:not([data-theme="light"]) :is(.auth-page,.page-shell,.purchase-drawer,.account-panel,.sell-page) :is(h1,h2,h3,h4,label,legend,.purchase-total,.purchase-product strong,.purchase-balance strong,.purchase-summary strong,.account-identity strong) { color: var(--sg-text); }
-:root:not([data-theme="light"]) :is(.sell-page,.page-shell,.auth-page,.purchase-drawer) :is(.form-note,.category-picker-layout,.main-category-list button,.subcategory-list button,.upload-box,.chat-compose,.purchase-balance,.purchase-summary,.purchase-product,.preview-gallery,.auth-switch,.listing-preview,.sell-stepper) {
+:root :is(.auth-page,.page-shell,.purchase-drawer,.account-panel,.sell-page) :is(h1,h2,h3,h4,label,legend,.purchase-total,.purchase-product strong,.purchase-balance strong,.purchase-summary strong,.account-identity strong) { color: var(--sg-text); }
+:root :is(.sell-page,.page-shell,.auth-page,.purchase-drawer) :is(.form-note,.category-picker-layout,.main-category-list button,.subcategory-list button,.upload-box,.chat-compose,.purchase-balance,.purchase-summary,.purchase-product,.preview-gallery,.auth-switch,.listing-preview,.sell-stepper) {
   border-color: var(--line);
   background-color: var(--layer);
   color: var(--sg-text);
 }
-:root:not([data-theme="light"]) :is(.page-shell,.sell-page,.purchase-drawer,.auth-card) :is(.page-intro p,.form-section p,.form-section small,.purchase-assurance,.purchase-summary span,.purchase-product small,.auth-card p,.preview-info p,.purchase-balance span,.managed-listing-body p) { color: var(--sg-muted); }
-:root:not([data-theme="light"]) :is(.main-category-list button.selected,.subcategory-list button.selected,.main-category-list button:hover,.subcategory-list button:hover) { border-color: #608dff; background: #163369; }
-:root:not([data-theme="light"]) :is(.upload-error,.purchase-alert) { background: #421c2b; color: #ffbac8; }
-:root:not([data-theme="light"]) :is(.auth-switch button,.purchase-product span,.back-link,.account-tabs button > svg:first-child,.account-tabs > a > svg:first-child,.view-toggle button[aria-pressed=true]) { color: var(--highlight); }
-:root:not([data-theme="light"]) .purchase-drawer header button { color: var(--sg-text); }
-:root:not([data-theme="light"]) .purchase-drawer { color-scheme: dark; }
+:root :is(.page-shell,.sell-page,.purchase-drawer,.auth-card) :is(.page-intro p,.form-section p,.form-section small,.purchase-assurance,.purchase-summary span,.purchase-product small,.auth-card p,.preview-info p,.purchase-balance span,.managed-listing-body p) { color: var(--sg-muted); }
+:root :is(.main-category-list button.selected,.subcategory-list button.selected,.main-category-list button:hover,.subcategory-list button:hover) { border-color: #608dff; background: #163369; }
+:root :is(.upload-error,.purchase-alert) { background: #421c2b; color: #ffbac8; }
+:root :is(.auth-switch button,.purchase-product span,.back-link,.account-tabs button > svg:first-child,.account-tabs > a > svg:first-child,.view-toggle button[aria-pressed=true]) { color: var(--highlight); }
+:root .purchase-drawer header button { color: var(--sg-text); }
+:root .purchase-drawer { color-scheme: dark; }
 .account-panel-inner > * { flex-shrink: 0; }
 .account-profile, .account-wallet strong { overflow-wrap: anywhere; }
 .account-identity > span { flex-shrink: 0; }
@@ -387,7 +376,7 @@ body .offer-card { display: grid; gap: 10px; align-content: start; }
 .purchase-drawer .purchase-summary { padding: 16px; border-radius: 14px; }
 body .purchase-layer { z-index: 1110; }
 body .catalog-skeleton span { background: var(--layer); }
-body .catalog-error { color: #121b34; }
+body .catalog-error { color: var(--sg-text); background: var(--panel); }
 body .account-trigger { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media(max-width:1100px) {
   .category-rail { gap: 8px; }
@@ -412,7 +401,6 @@ body .account-trigger { max-width: 200px; overflow: hidden; text-overflow: ellip
   .site-header .header-actions { gap: 3px; }
   .site-header .header-cta { margin-left: 0; padding-inline: 12px; }
   .site-header .header-inner { gap: 3px; }
-  .site-header .theme-toggle { width: 34px; }
   .site-header .account-trigger.login-link { font-size: 0; gap: 0; justify-content: center; }
   .site-header .account-trigger svg { flex: none; }
   .site-header :is(.account-trigger,.chat-indicator,.mobile-menu) { width: 36px; flex-basis: 36px; min-width: 0; padding-inline: 0; }
@@ -474,3 +462,80 @@ body .account-trigger { max-width: 200px; overflow: hidden; text-overflow: ellip
 .purchase-rating button, .seller-rating svg { color: #d69212; }
 .purchase-rating button:hover { transform: scale(1.1); }
 .managed-listing-card h2 a:hover { color: var(--highlight); }
+
+/* Dark surfaces for listing forms and shared controls */
+.sell-page .category-search-area,
+.sell-page .category-search-results,
+.sell-page .category-search-results > button,
+.sell-page .selected-category-summary,
+.sell-page .sell-step:not(.active,.complete) > span,
+body .preview-thumbs,
+body .site-notification,
+body .detail-gallery-thumbs button,
+body .redesign-listing-card .listing-image-wrap {
+  background: var(--layer);
+  border-color: var(--line);
+  color: var(--sg-text);
+}
+.sell-page .category-search-results > button { background: var(--panel); }
+.sell-page .category-search-results > button:is(:hover,:focus-visible) { background: #203968; }
+.sell-page .category-search-input { height: auto; }
+.sell-page .sell-step:not(.complete) > i { background: #354867; }
+body .sell-page .category-picker .category-search-input input[aria-label] {
+  padding-inline: 44px 80px;
+  min-height: 52px;
+  background: var(--sg-canvas);
+  border-color: #364b72;
+}
+body .sell-page .sell-form .input-suffix input[type=number] { padding-right: 54px; }
+.sell-page :is(.category-search-input button,.selected-category-summary button,.sell-step.complete),
+.sell-page .subcategory-list > button.selected > svg { color: var(--highlight); }
+.sell-page .category-search-input > svg { pointer-events: none; color: var(--sg-muted); }
+.sell-page .selected-category-bar,
+body .status-published,
+.admin-topbar > span,
+.admin-stats article:is(:nth-child(3),:nth-child(5)) > span {
+  background: #0e3838;
+  border-color: #215650;
+  color: #76e7cf;
+}
+.sell-page .selected-category-bar :is(small,strong,button,a) { color: #76e7cf; }
+body .primary-button:disabled, body .purchase-confirm:disabled {
+  background: #24334e;
+  color: #acbbd4;
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+body :is(.category-search-copy > svg,.main-category-list > button > span,
+  .category-search-results > button > span,.selected-category-summary > svg,
+  .form-section-title > span,.admin-stats article > span,.admin-section-title > span,
+  .admin-user-results > button > span,.site-notification > span,.listing-filters span,
+  .status-sold,.seller-avatar,.purchase-balance > svg) {
+  color: var(--highlight);
+  background: var(--sg-sky);
+}
+body :is(.manage-button.danger,.account-logout,.admin-logout-button,.purchase-balance.insufficient) {
+  color: #ffacb7;
+  background: #391c2b;
+  border-color: #65354a;
+}
+body :is(.status-draft,.status-archived,.managed-listing-image,.admin-listing-image,
+  .admin-search,.admin-user-results > button,.admin-user-results > p,.admin-credit-action,
+  .admin-listing-actions select,.admin-amount-input,.admin-listing-card,.photo-dialog button) {
+  color: var(--sg-text);
+  background: var(--layer);
+  border-color: var(--line);
+}
+.admin-page :is(.admin-credit-card,.admin-listings,.admin-stats article) {
+  background: var(--panel);
+  border-color: var(--line);
+}
+.admin-page .admin-topbar { border-color: var(--line); }
+.admin-page .brand-logo { filter: brightness(0) invert(1); }
+.admin-page .admin-user-results > button:is(:hover,.selected) { background: #203968; border-color: #618dff; }
+.admin-page :is(.admin-card-heading small,.admin-amount-input span,.admin-listing-copy small) { color: var(--highlight); }
+.admin-page :is(.admin-search,.admin-amount-input) input { background: transparent; }
+body .favorite-button, body .detail-gallery-main > .favorite-button,
+body .redesign-listing-card .favorite-button { background: #0b1429e8; color: #e3ecff; }
+body .favorite-button.is-saved svg { color: #ff7091; }
