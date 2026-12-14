@@ -141,7 +141,7 @@ function SellerProfile({ id }: { id: string }) {
           onClick={() => setCategory(label)}>{label || "Tümü"}</button>)}
       </div>}
       {rows.length === 0 && <p>Henüz yayında ilanın yok. <Link href="/ilan-ver/">İlan ver</Link></p>}
-      <div className="redesign-listing-grid seller-grid">{rows.map(row => <ListingCard key={row.id} listing={row} />)}</div>
+      <div className="redesign-listing-grid seller-grid">{rows.map((row, index) => <ListingCard priority={index < 2} key={row.id} listing={row} />)}</div>
     </>}
   </>;
 }

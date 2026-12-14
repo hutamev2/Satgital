@@ -1,5 +1,6 @@
 "use client";
 
+import { photoFiles, withCovers } from "@/lib/listing-images";
 import {AdminCredit, type CreditUser} from "@/components/AdminCredit";
 import styles from "./admin.module.css";
 import Link from "next/link";
@@ -65,12 +66,7 @@ export default function AdminPage() {
       }
       if (profileResult.error) setNotice(`Kullanıcı sayacı alınamadı: ${formatSupabaseError(profileResult.error, "Yetki hatası")}`);
       const rows = (listingResult.data ?? []) as unknown as Omit<AdminListing, "imageUrl">[];
-      const mapped = await Promise.all(rows.map(async (listing) => {
-        const path = [...(listing.listing_images ?? [])].sort((a, b) => a.sort_order - b.sort_order)[0]?.object_path;
-        if (!path) return { ...listing, imageUrl: null };
-        const { data } = await supabase.storage.from("listing-images").createSignedUrl(path, 3_600);
-        return { ...listing, imageUrl: data?.signedUrl ?? null };
-      }));
+      const mapped = await withCovers(rows);
       setListings(mapped);
       setUserCount(profileResult.error ? 0 : profileResult.count ?? 0);
       setUsers(profileResult.error ? [] : (profileResult.data??[]) as CreditUser[]);
@@ -120,7 +116,7 @@ export default function AdminPage() {
     const supabase = getSupabase();
     if (!supabase) return;
     setBusyId(listing.id); setError(""); setNotice("");
-    const paths = (listing.listing_images ?? []).map((image) => image.object_path);
+    const paths = (listing.listing_images ?? []).flatMap(photoFiles);
     if (paths.length) {
       const { error: storageError } = await supabase.storage.from("listing-images").remove(paths);
       if (storageError) { setError(`Fotoğraflar silinemedi: ${storageError.message}`); setBusyId(null); return; }
@@ -190,7 +186,7 @@ export default function AdminPage() {
     <section className="admin-stats"><article><span><Users/></span><div><small>Toplam kullanıcı</small><strong>{userCount}</strong></div></article><article><span><ShoppingBag/></span><div><small>Tüm ilanlar</small><strong>{listings.length}</strong></div></article><article><span><CheckCircle2/></span><div><small>Aktif ilan</small><strong>{activeCount}</strong></div></article><article><span><Archive/></span><div><small>Pasif ilan</small><strong>{passiveCount}</strong></div></article><article><span><CircleDollarSign/></span><div><small>Tamamlanan satış</small><strong>{soldCount}</strong></div></article></section>
     <AdminCredit users={users}/>
     <section id="ilanlar" className="admin-listings"><div className="admin-section-title"><div><h2>İlan yönetimi</h2><p>Tüm ilanları incele, durumunu değiştir veya kaldır.</p></div><span>{loading ? "Yükleniyor..." : `${listings.length} ilan`}</span></div>
-      {!loading && listings.length === 0 ? <div className="my-listings-empty"><ImageOff/><h2>Henüz ilan bulunmamaktadır.</h2></div> : <div className="admin-listing-grid">{listings.map((listing) => <article className="admin-listing-card" key={listing.id}><div className="admin-listing-image">{listing.imageUrl ? <img src={listing.imageUrl} alt={listing.title}/> : <ImageOff/>}<span className={`listing-status status-${listing.status}`}>{statusLabels[listing.status]}</span></div><div className="admin-listing-copy"><div><small>{listing.seller_display_name}</small><h3>{listing.title}</h3><p>{listing.city} · {new Intl.DateTimeFormat("tr-TR").format(new Date(listing.created_at))}</p></div><strong>{new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" }).format(Number(listing.price))}</strong><div className="admin-listing-actions"><label>Durum<select value={listing.status} disabled={busyId === listing.id} onChange={(event) => void updateStatus(listing, event.target.value as ListingStatus)}><option value="draft">Taslak</option><option value="published">Aktif</option><option value="archived">Pasif</option><option value="sold">Satıldı</option></select></label><button className="manage-button danger" disabled={busyId === listing.id} onClick={() => void deleteListing(listing)}><Trash2/> Sil</button></div></div></article>)}</div>}
+      {!loading && listings.length === 0 ? <div className="my-listings-empty"><ImageOff/><h2>Henüz ilan bulunmamaktadır.</h2></div> : <div className="admin-listing-grid">{listings.map((listing) => <article className="admin-listing-card" key={listing.id}><div className="admin-listing-image">{listing.imageUrl ? <img loading="lazy" decoding="async" src={listing.imageUrl} alt={listing.title}/> : <ImageOff/>}<span className={`listing-status status-${listing.status}`}>{statusLabels[listing.status]}</span></div><div className="admin-listing-copy"><div><small>{listing.seller_display_name}</small><h3>{listing.title}</h3><p>{listing.city} · {new Intl.DateTimeFormat("tr-TR").format(new Date(listing.created_at))}</p></div><strong>{new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" }).format(Number(listing.price))}</strong><div className="admin-listing-actions"><label>Durum<select value={listing.status} disabled={busyId === listing.id} onChange={(event) => void updateStatus(listing, event.target.value as ListingStatus)}><option value="draft">Taslak</option><option value="published">Aktif</option><option value="archived">Pasif</option><option value="sold">Satıldı</option></select></label><button className="manage-button danger" disabled={busyId === listing.id} onClick={() => void deleteListing(listing)}><Trash2/> Sil</button></div></div></article>)}</div>}
     </section>
   </div></main>;
 }

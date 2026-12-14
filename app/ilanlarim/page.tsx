@@ -1,5 +1,6 @@
 "use client";
 
+import { photoFiles, withCovers } from "@/lib/listing-images";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Eye, EyeOff, Heart, ImageOff, Pencil, Plus, Trash2 } from "lucide-react";
@@ -57,12 +58,7 @@ export default function MyListingsPage() {
           .order("created_at", { ascending: false });
         if (error) throw error;
         const rows = (data ?? []) as unknown as ListingRow[];
-        const mapped = await Promise.all(rows.map(async (listing) => {
-          const imagePath = [...(listing.listing_images ?? [])].sort((a, b) => a.sort_order - b.sort_order)[0]?.object_path;
-          if (!imagePath) return { ...listing, imageUrl: null };
-          const { data: signed } = await supabase.storage.from("listing-images").createSignedUrl(imagePath, 3_600);
-          return { ...listing, imageUrl: signed?.signedUrl ?? null };
-        }));
+        const mapped = await withCovers(rows);
         setListings(mapped);
         if (mapped.length) {
           void supabase.rpc("my_listing_stats").then(({ data }) => {
@@ -97,7 +93,7 @@ export default function MyListingsPage() {
     const supabase = getSupabase();
     if (!supabase) return;
     setBusyId(listing.id); setNotice("");
-    const paths = (listing.listing_images ?? []).map((image) => image.object_path);
+    const paths = (listing.listing_images ?? []).flatMap(photoFiles);
     if (paths.length) {
       const { error: storageError } = await supabase.storage.from("listing-images").remove(paths);
       if (storageError) { setNotice(`İlan fotoğrafları silinemedi: ${storageError.message}`); setBusyId(null); return; }
@@ -118,7 +114,7 @@ export default function MyListingsPage() {
         <button className={filter === "inactive" ? "active" : ""} type="button" aria-pressed={filter === "inactive"} onClick={() => setFilter("inactive")}>Pasif <span>{inactiveCount}</span></button>
       </div>
       {filteredListings.length === 0 ? <div className="my-listings-empty filtered-empty"><ImageOff/><h2>{filter === "active" ? "Aktif ilanınız bulunmamaktadır." : "Pasif ilanınız bulunmamaktadır."}</h2><p>Diğer ilanlarınızı görmek için farklı bir filtre seçebilirsiniz.</p></div> : <div className="managed-listing-grid">{filteredListings.map((listing) => <article className="managed-listing-card" key={listing.id}>
-      <div className="managed-listing-image">{listing.imageUrl ? <img src={listing.imageUrl} alt={listing.title}/> : <ImageOff/>}<span className={`listing-status status-${listing.status}`}>{statusLabels[listing.status]}</span></div>
+      <div className="managed-listing-image">{listing.imageUrl ? <img loading="lazy" decoding="async" src={listing.imageUrl} alt={listing.title}/> : <ImageOff/>}<span className={`listing-status status-${listing.status}`}>{statusLabels[listing.status]}</span></div>
       <div className="managed-listing-body"><div><h2>{listing.status === "published" ?
         <Link href={`/ilan-detay/?id=${listing.id}`}>{listing.title}</Link> : listing.title}</h2><p>{listing.city} · {new Intl.DateTimeFormat("tr-TR").format(new Date(listing.created_at))}</p></div><strong>{new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" }).format(Number(listing.price))}</strong>
         {stats[listing.id] && <div className="listing-stats">

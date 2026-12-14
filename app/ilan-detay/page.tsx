@@ -55,7 +55,7 @@ function Detail({id}: {id:string | null}) {
         <div className="redesign-detail-layout">
           <section className="detail-main-column">
             <div className="detail-gallery">
-              <div className="detail-gallery-main">{model && preview3D ? <ProductView kind={model} detail /> : <><img src={gallery[photo]} alt={`${listing.title} fotoğrafı`} /><button type="button" className="photo-expand" aria-label="Fotoğrafı büyüt" onClick={() => photoDialog.current?.showModal()} /><span className="photo-index">{photo + 1} / {gallery.length}</span></>}
+              <div className="detail-gallery-main">{model && preview3D ? <ProductView kind={model} detail /> : <><img fetchPriority="high" src={gallery[photo]} alt={`${listing.title} fotoğrafı`} /><button type="button" className="photo-expand" aria-label="Fotoğrafı büyüt" onClick={() => photoDialog.current?.showModal()} /><span className="photo-index">{photo + 1} / {gallery.length}</span></>}
                 <FavoriteButton id={listing.id} />
               </div>
               {model && <div className="gallery-options">
@@ -67,7 +67,7 @@ function Detail({id}: {id:string | null}) {
                 <img src={gallery[photo]} alt={listing.title} role="button" tabIndex={0} aria-label={zoom ? "Fotoğrafı küçült" : "Fotoğrafa yaklaş"} onClick={() => setZoom(!zoom)}
                   onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setZoom(!zoom); } }} />
               </dialog>
-              {!preview3D && gallery.length > 1 && <div className="detail-gallery-thumbs">{gallery.map((image, index) => <button key={image} aria-label={`${index + 1}. fotoğrafı göster`} aria-pressed={photo === index} onClick={() => setPhoto(index)}><img src={image} alt="" /></button>)}</div>}
+              {!preview3D && gallery.length > 1 && <div className="detail-gallery-thumbs">{gallery.map((image, index) => <button key={image} aria-label={`${index + 1}. fotoğrafı göster`} aria-pressed={photo === index} onClick={() => setPhoto(index)}><img loading="lazy" fetchPriority="low" src={image} alt="" /></button>)}</div>}
             </div>
 
             <article className="redesign-detail-info">

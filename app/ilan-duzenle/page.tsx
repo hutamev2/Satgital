@@ -1,5 +1,6 @@
 "use client";
 
+import { coverUrls, photoFiles, uploadPhoto } from "@/lib/listing-images";
 import { cities } from "@/lib/cities";
 
 import Link from "next/link";
@@ -50,10 +51,9 @@ export default function EditListingPage() {
         const row = listingResult.data as unknown as ListingForm & { listing_images: Omit<ExistingImage, "url">[] | null };
         setListing({ id: row.id, category_id: row.category_id, title: row.title, description: row.description, condition: row.condition, warranty: row.warranty, price: row.price, city: row.city });
         setCategories((categoryResult.data ?? []) as Category[]);
-        const images = await Promise.all([...(row.listing_images ?? [])].sort((a, b) => a.sort_order - b.sort_order).map(async (image) => {
-          const { data } = await supabase.storage.from("listing-images").createSignedUrl(image.object_path, 3_600);
-          return { ...image, url: data?.signedUrl ?? "" };
-        }));
+        const photos = [...(row.listing_images ?? [])].sort((a, b) => a.sort_order - b.sort_order);
+        const urls = await coverUrls(photos.map(image => image.object_path));
+        const images = photos.map(image => ({ ...image, url: urls.get(image.object_path) ?? "" }));
         setExistingImages(images);
       } catch (error) { setNotice(error instanceof Error ? error.message : "İlan yüklenemedi."); }
       finally { setLoading(false); }
@@ -66,7 +66,7 @@ export default function EditListingPage() {
     const slots = 8 - existingImages.length - newImages.length;
     const selected = Array.from(files).slice(0, slots);
     const accepted = selected.filter((file) => {
-      if (!file.type.startsWith("image/") || file.size > 10 * 1024 * 1024) { setNotice("Fotoğraflar PNG, JPG veya WEBP olmalı ve 10 MB'ı geçmemelidir."); return false; }
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) { setNotice("Fotoğraflar PNG, JPG veya WEBP olmalı ve 10 MB'ı geçmemelidir."); return false; }
       return true;
     });
     setNewImages((current) => [...current, ...accepted.map((file) => ({ id: crypto.randomUUID(), file, url: URL.createObjectURL(file) }))]);
@@ -94,7 +94,7 @@ export default function EditListingPage() {
       if (updateError) throw updateError;
 
       if (removedImages.length) {
-        const paths = removedImages.map((image) => image.object_path);
+        const paths = removedImages.flatMap(photoFiles);
         const { error: storageError } = await supabase.storage.from("listing-images").remove(paths);
         if (storageError) throw storageError;
         const { error: imageError } = await supabase.from("listing_images").delete().in("id", removedImages.map((image) => image.id));
@@ -112,7 +112,7 @@ export default function EditListingPage() {
       for (const [offset, image] of newImages.entries()) {
         const extension = image.file.name.split(".").pop()?.toLocaleLowerCase("tr-TR") || "jpg";
         const objectPath = `${user.id}/${listing.id}/${crypto.randomUUID()}.${extension}`;
-        const { error: uploadError } = await supabase.storage.from("listing-images").upload(objectPath, image.file, { contentType: image.file.type });
+        const { error: uploadError } = await uploadPhoto(objectPath, image.file);
         if (uploadError) throw uploadError;
         const { error: imageError } = await supabase.from("listing_images").insert({ listing_id: listing.id, owner_id: user.id, object_path: objectPath, sort_order: startIndex + offset });
         if (imageError) throw imageError;

@@ -1,3 +1,4 @@
+import { signedImages, withCovers } from "@/lib/listing-images";
 import type { Listing } from "@/lib/data";
 import { getSupabase } from "@/lib/supabase";
 
@@ -36,18 +37,9 @@ function imagePaths(row: ListingRow) {
   return [...(row.listing_images ?? [])].sort((a,b) => a.sort_order - b.sort_order).map(image => image.object_path);
 }
 
-async function signedImages(paths: string[]) {
-  const urls = new Map<string,string>();
-  if (!paths.length) return urls;
-  const {data} = await getSupabase()!.storage.from("listing-images").createSignedUrls(paths,3600);
-  for (const entry of data ?? []) if (entry.path && entry.signedUrl) urls.set(entry.path,entry.signedUrl);
-  return urls;
-}
-
 async function mapCards(rows: ListingRow[]) {
-  const covers = rows.map(row => imagePaths(row)[0]);
-  const urls = await signedImages(covers.filter(Boolean));
-  return rows.map((row,index) => mapListing(row,urls.get(covers[index])));
+  const cards = await withCovers(rows);
+  return cards.map(row => mapListing(row, row.imageUrl ?? fallbackImage));
 }
 
 function mapListing(row: ListingRow, image = fallbackImage): Listing {

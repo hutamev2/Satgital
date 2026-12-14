@@ -5,7 +5,7 @@ import {FavoriteButton} from "./FavoriteButton";
 import { Clock3, MapPin } from "lucide-react";
 import type { Listing } from "@/lib/data";
 
-export function ListingCard({ listing }: { listing: Listing }) {
+export function ListingCard({ listing, priority = false }: { listing: Listing; priority?: boolean }) {
   const href = listing.href;
   return (
     <article className="listing-card redesign-listing-card"
@@ -21,7 +21,12 @@ export function ListingCard({ listing }: { listing: Listing }) {
         event.currentTarget.style.removeProperty("--tilt-y");
       }}>
       <div className="listing-image-wrap"><Link href={href} aria-label={`${listing.title} ilanını aç`}>
-        <img className="listing-image" src={listing.image} alt={listing.title} loading="lazy" />
+        <img className="listing-image" src={listing.image} alt={listing.title} loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"} decoding="async"
+          onError={event => {
+            const img = event.currentTarget;
+            if (!img.src.endsWith("/showcase/missing.svg")) img.src = "/showcase/missing.svg";
+          }} />
         </Link>{listing.href && <FavoriteButton id={listing.id} />}
         <span className="condition-badge">{listing.condition}</span>
       </div>

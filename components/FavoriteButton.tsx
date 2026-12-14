@@ -3,6 +3,29 @@ import {useEffect,useState} from "react";
 import {Check,Heart} from "lucide-react";
 import {getSupabase} from "@/lib/supabase";
 
+// Cards mounted together share a single in-flight lookup per signed-in user.
+const pending = new Map<string, Promise<Set<string>>>();
+
+async function loadFavorites(userId: string) {
+  const ids = new Set<string>();
+  const db = getSupabase()!;
+  for (let offset = 0; ; offset += 500) {
+    const { data, error } = await db.from("favorites").select("listing_id")
+      .eq("user_id", userId).order("listing_id").range(offset, offset + 499);
+    if (error) throw error;
+    for (const row of data) ids.add(row.listing_id);
+    if (data.length < 500) return ids;
+  }
+}
+
+function favoritesFor(userId: string) {
+  const existing = pending.get(userId);
+  if (existing) return existing;
+  const request = loadFavorites(userId).finally(() => pending.delete(userId));
+  pending.set(userId, request);
+  return request;
+}
+
 export function FavoriteButton({id}:{id:string}) {
   const [saved,setSaved]=useState(false);
   const [busy,setBusy]=useState(true);
@@ -11,11 +34,15 @@ export function FavoriteButton({id}:{id:string}) {
     let current=true;
     const db=getSupabase();
     async function load(){
-      if(db && (await db.auth.getSession()).data.session){
-        const {data}=await db.from("favorites").select("listing_id").eq("listing_id",id).maybeSingle();
-        if(current) setSaved(Boolean(data));
+      try {
+        const session = (await db?.auth.getSession())?.data.session;
+        const favorite = session && (await favoritesFor(session.user.id)).has(id);
+        if (current) setSaved(Boolean(favorite));
+      } catch {
+        if (current) setNotice("Favoriler yüklenemedi.");
+      } finally {
+        if (current) setBusy(false);
       }
-      if(current) setBusy(false);
     }
     void load();
     return ()=>{current=false};

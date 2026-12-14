@@ -1,5 +1,6 @@
 "use client";
 
+import { uploadPhoto } from "@/lib/listing-images";
 import { ListingAssistant } from "@/components/ListingAssistant";
 import { cities } from "@/lib/cities";
 import { ListingPriceField } from "@/components/ListingPriceField";
@@ -117,7 +118,7 @@ export default function SellPage() {
       for (const [index, image] of images.entries()) {
         const extension = image.file.name.split(".").pop()?.toLocaleLowerCase("tr-TR") || "jpg";
         const objectPath = `${user.id}/${listing.id}/${crypto.randomUUID()}.${extension}`;
-        const { error: uploadFailure } = await supabase.storage.from("listing-images").upload(objectPath, image.file, { contentType: image.file.type });
+        const { error: uploadFailure } = await uploadPhoto(objectPath, image.file);
         if (uploadFailure) { setPublishError(`Fotoğraf yüklenemedi: ${uploadFailure.message}`); return; }
         const { error: imageFailure } = await supabase.from("listing_images").insert({ listing_id: listing.id, owner_id: user.id, object_path: objectPath, sort_order: index });
         if (imageFailure) { setPublishError(`Fotoğraf kaydı oluşturulamadı: ${imageFailure.message}`); return; }

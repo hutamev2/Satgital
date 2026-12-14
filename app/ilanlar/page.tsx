@@ -131,7 +131,7 @@ function Catalog() {
           {loadError && <div className="catalog-error" role="alert"><strong>İlanlar yüklenemedi</strong><p>{loadError}</p><button onClick={() => location.reload()}>Tekrar dene</button></div>}
           {loading && <div className="catalog-skeleton" aria-label="İlanlar yükleniyor">{Array.from({ length: 6 }, (_, index) => <span key={index} />)}</div>}
           {!loading && !loadError && visibleListings.length === 0 && <div className="catalog-empty"><span><SearchX /></span><h2>{listings.length ? "Aramana uygun ilan bulunamadı" : "Henüz yayında ilan yok"}</h2><p>{listings.length ? "Daha fazla sonuç için aramanı veya filtrelerini değiştir." : "İlk ilanı oluşturmak için ürününün fotoğrafını ekleyerek başla."}</p><div><Link className="primary-button" href="/ilan-ver/"><Plus /> Ücretsiz ilan ver</Link><Link href="/ilanlar/">Filtreleri temizle</Link></div></div>}
-          {!loading && !loadError && <div className={`redesign-listing-grid ${view === "list" ? "is-list" : ""}`}>{visibleListings.map((listing) => <ListingCard key={listing.id} listing={listing} />)}</div>}
+          {!loading && !loadError && <div className={`redesign-listing-grid ${view === "list" ? "is-list" : ""}`}>{visibleListings.map((listing, index) => <ListingCard priority={index < 2} key={listing.id} listing={listing} />)}</div>}
         </section>
       </div>
     </main>

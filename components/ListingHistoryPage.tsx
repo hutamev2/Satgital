@@ -1,5 +1,6 @@
 "use client";
 
+import { coverUrls, withCovers } from "@/lib/listing-images";
 import { PurchaseRating, type Review } from "@/components/SellerRating";
 import "./history.css";
 import Link from "next/link";
@@ -71,10 +72,9 @@ export function ListingHistoryPage({ mode }: { mode: HistoryMode }) {
         const history=await supabase.from("market_orders").select("id,listing_id,title,amount,status,cover_path,created_at")
           .eq(mode==="bought"?"buyer_id":"seller_id",user.id).order("created_at",{ascending:false});
         if(history.error) throw new Error(history.error.message);
-        const sales=await Promise.all((history.data??[]).map(async order=>{
-          const cover=order.cover_path && await supabase.storage.from("listing-images").createSignedUrl(order.cover_path,3600);
-          return {...order,imageUrl:cover?.data?.signedUrl};
-        }));
+        const orders = history.data ?? [];
+        const covers = await coverUrls(orders.flatMap(order => order.cover_path ? [order.cover_path] : []));
+        const sales = orders.map(order => ({ ...order, imageUrl: covers.get(order.cover_path) }));
         setOrders(sales);
         if (mode === "bought") {
           setListings([]);
@@ -94,12 +94,7 @@ export function ListingHistoryPage({ mode }: { mode: HistoryMode }) {
         if (error) throw error;
 
         const rows = (data ?? []) as unknown as Omit<SoldListing, "imageUrl">[];
-        const mapped = await Promise.all(rows.map(async (listing) => {
-          const imagePath = [...(listing.listing_images ?? [])].sort((a, b) => a.sort_order - b.sort_order)[0]?.object_path;
-          if (!imagePath) return { ...listing, imageUrl: null };
-          const { data: signed } = await supabase.storage.from("listing-images").createSignedUrl(imagePath, 3_600);
-          return { ...listing, imageUrl: signed?.signedUrl ?? null };
-        }));
+        const mapped = await withCovers(rows);
         setListings(mapped.filter(row=>!history.data?.some(order=>order.listing_id===row.id && order.status==="completed")));
       } catch (error) {
         setNotice(error instanceof Error ? error.message : "İlan geçmişi yüklenemedi.");
@@ -155,7 +150,7 @@ export function ListingHistoryPage({ mode }: { mode: HistoryMode }) {
             <time dateTime={row.created_at}>{new Date(row.created_at).toLocaleDateString("tr-TR",{day:"numeric",month:"short",year:"numeric"})}</time>
           </header>
           <div className="order-product">
-            <div>{row.imageUrl?<img src={row.imageUrl} alt=""/>:<Package size={32}/>}</div>
+            <div>{row.imageUrl?<img loading="lazy" src={row.imageUrl} alt=""/>:<Package size={32}/>}</div>
             <section><small>{row.manual?"İlan":"Sipariş"} #{row.id.slice(0,8).toUpperCase()}</small>
               <h2>{row.title}</h2><strong>{amount(Number(row.amount))}</strong>
             </section>
