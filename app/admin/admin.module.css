@@ -128,3 +128,9 @@ body:has(.login, .panel) { padding: 0; }
   .panel :global(.admin-credit-card) { padding: 16px; }
   .panel :global(.admin-credit-card) form { grid-template-columns: minmax(0,1fr); }
 }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.actions .jump:hover { background: #223659; color: white; }
+@media (max-width: 760px) {
+  .actions { display: grid; width: 100%; }
+}

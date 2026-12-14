@@ -6,7 +6,7 @@ import {AdminCredit, type CreditUser} from "@/components/AdminCredit";
 import styles from "./admin.module.css";
 import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
-import { Archive, CheckCircle2, CircleDollarSign, ImageOff, ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole, UserRound, LayoutDashboard, LogOut, ShieldCheck, ShoppingBag, Trash2, Users } from "lucide-react";
+import { Archive, Download, CheckCircle2, CircleDollarSign, ImageOff, ArrowLeft, ArrowRight, Eye, EyeOff, LockKeyhole, UserRound, LayoutDashboard, LogOut, ShieldCheck, ShoppingBag, Trash2, Users } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
 
 type ListingStatus = "draft" | "published" | "sold" | "archived";
@@ -182,7 +182,19 @@ export default function AdminPage() {
 
   return <main className={`admin-page ${styles.panel}`}><div className="container admin-shell">
     <header className="admin-topbar"><Link href="/" className="brand"><img className="brand-logo" src="/brand/satgital-logo.png" width="859" height="216" alt="Satgital"/></Link><span><ShieldCheck/> Yönetici oturumu</span><div><Link className="secondary-button" href="/"><LayoutDashboard/> Siteye dön</Link><button className="admin-logout-button" onClick={() => void logout()}><LogOut/> Çıkış</button></div></header>
-    <section className="admin-hero"><div><span className="section-kicker">Yönetim merkezi</span><h1>Genel bakış</h1><p>Kullanıcı bakiyelerini ve ilanları yönet.</p></div><a className={styles.jump} href="#ilanlar"><ShoppingBag size={17}/> İlanlara git</a></section>
+    <section className="admin-hero">
+      <div>
+        <span className="section-kicker">Yönetim merkezi</span>
+        <h1>Genel bakış</h1>
+        <p>Kullanıcı bakiyelerini ve ilanları yönet.</p>
+      </div>
+      <div className={styles.actions}>
+        <a className={styles.jump} href="#ilanlar"><ShoppingBag size={17}/> İlanlara git</a>
+        <a className={styles.jump} href="https://github.com/hutamev2/Satgital/archive/refs/heads/main.zip">
+          <Download size={17}/> Kaynak kodunu indir (ZIP)
+        </a>
+      </div>
+    </section>
     {error && <p className="upload-error" role="alert">{error}</p>}{notice && <p className="form-note" role="status">{notice}</p>}
     <section className="admin-stats"><article><span><Users/></span><div><small>Toplam kullanıcı</small><strong>{userCount}</strong></div></article><article><span><ShoppingBag/></span><div><small>Tüm ilanlar</small><strong>{listings.length}</strong></div></article><article><span><CheckCircle2/></span><div><small>Aktif ilan</small><strong>{activeCount}</strong></div></article><article><span><Archive/></span><div><small>Pasif ilan</small><strong>{passiveCount}</strong></div></article><article><span><CircleDollarSign/></span><div><small>Tamamlanan satış</small><strong>{soldCount}</strong></div></article></section>
     <MarketPrices/>
