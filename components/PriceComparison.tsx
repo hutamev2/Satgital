@@ -4,6 +4,11 @@ import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase";
 
 const sources = ["Satgital", "Sahibinden", "Letgo", "Dolap"];
+const searches: Record<string,string> = {
+  Sahibinden: "sahibinden.com",
+  Letgo: "letgo.com",
+  Dolap: "dolap.com",
+};
 const currency = new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" });
 type Quote = { source: string; sample_count: number; average_price: number; lowest_price: number; highest_price: number };
 type Detector = new () => { detect(image: ImageBitmap): Promise<{ rawValue: string }[]> };
@@ -71,7 +76,8 @@ export function PriceComparison({ photo }: { photo?: File }) {
         const row = quotes.find(quote => quote.source === source);
         return <section className="comparison-source" key={source}><h4>{source}</h4>
           {row ? <p>{row.sample_count} ilanda ortalama <strong>{currency.format(row.average_price)}</strong> · {currency.format(row.lowest_price)} – {currency.format(row.highest_price)}</p> : <p>{failed ? "Veri alınamadı." : "Eşleşen güncel ilan bulunamadı."}</p>}
-          {source !== "Satgital" && <label>Gördüğün ilan fiyatı (TL)<input type="number" min="0.01" step="0.01" value={manual[source] ?? ""} onChange={e => setManual({ ...manual, [source]: e.target.value })} /></label>}
+          {searches[source] && <a className="secondary-button" target="_blank" rel="noopener noreferrer" href={"https://www.google.com/search?q=" + encodeURIComponent("site:" + searches[source] + " " + searched)}>Google’da {source} ilanlarını ara ↗</a>}
+          {source !== "Satgital" && <label>Kişisel karşılaştırma (TL, kaydedilmez)<input type="number" min="0.01" step="0.01" value={manual[source] ?? ""} onChange={e => setManual({ ...manual, [source]: e.target.value })} /></label>}
           {Number(manual[source]) > 0 && <p>Senin girdiğin fiyat <strong>{currency.format(Number(manual[source]))}</strong></p>}
         </section>;
       })}

@@ -1,6 +1,7 @@
 "use client";
 
 import { photoFiles, withCovers } from "@/lib/listing-images";
+import { MarketPrices } from "@/components/MarketPrices";
 import {AdminCredit, type CreditUser} from "@/components/AdminCredit";
 import styles from "./admin.module.css";
 import Link from "next/link";
@@ -184,6 +185,7 @@ export default function AdminPage() {
     <section className="admin-hero"><div><span className="section-kicker">Yönetim merkezi</span><h1>Genel bakış</h1><p>Kullanıcı bakiyelerini ve ilanları yönet.</p></div><a className={styles.jump} href="#ilanlar"><ShoppingBag size={17}/> İlanlara git</a></section>
     {error && <p className="upload-error" role="alert">{error}</p>}{notice && <p className="form-note" role="status">{notice}</p>}
     <section className="admin-stats"><article><span><Users/></span><div><small>Toplam kullanıcı</small><strong>{userCount}</strong></div></article><article><span><ShoppingBag/></span><div><small>Tüm ilanlar</small><strong>{listings.length}</strong></div></article><article><span><CheckCircle2/></span><div><small>Aktif ilan</small><strong>{activeCount}</strong></div></article><article><span><Archive/></span><div><small>Pasif ilan</small><strong>{passiveCount}</strong></div></article><article><span><CircleDollarSign/></span><div><small>Tamamlanan satış</small><strong>{soldCount}</strong></div></article></section>
+    <MarketPrices/>
     <AdminCredit users={users}/>
     <section id="ilanlar" className="admin-listings"><div className="admin-section-title"><div><h2>İlan yönetimi</h2><p>Tüm ilanları incele, durumunu değiştir veya kaldır.</p></div><span>{loading ? "Yükleniyor..." : `${listings.length} ilan`}</span></div>
       {!loading && listings.length === 0 ? <div className="my-listings-empty"><ImageOff/><h2>Henüz ilan bulunmamaktadır.</h2></div> : <div className="admin-listing-grid">{listings.map((listing) => <article className="admin-listing-card" key={listing.id}><div className="admin-listing-image">{listing.imageUrl ? <img loading="lazy" decoding="async" src={listing.imageUrl} alt={listing.title}/> : <ImageOff/>}<span className={`listing-status status-${listing.status}`}>{statusLabels[listing.status]}</span></div><div className="admin-listing-copy"><div><small>{listing.seller_display_name}</small><h3>{listing.title}</h3><p>{listing.city} · {new Intl.DateTimeFormat("tr-TR").format(new Date(listing.created_at))}</p></div><strong>{new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY" }).format(Number(listing.price))}</strong><div className="admin-listing-actions"><label>Durum<select value={listing.status} disabled={busyId === listing.id} onChange={(event) => void updateStatus(listing, event.target.value as ListingStatus)}><option value="draft">Taslak</option><option value="published">Aktif</option><option value="archived">Pasif</option><option value="sold">Satıldı</option></select></label><button className="manage-button danger" disabled={busyId === listing.id} onClick={() => void deleteListing(listing)}><Trash2/> Sil</button></div></div></article>)}</div>}
