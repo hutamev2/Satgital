@@ -325,3 +325,19 @@ body .seller-cover .seller-name h1 { color: white; font-size: clamp(1.65rem,3vw,
   .seller-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
   .seller-reviews { grid-template-columns: minmax(0,1fr); gap: 14px; }
 }
+
+.ai-modes {display:flex; gap:6px; padding:5px; border-radius:16px; background:var(--layer); margin-bottom:16px}
+.ai-modes button {flex:1;border:0;border-radius:12px;padding:13px 4px;color:var(--label);background:transparent;font-weight:700;cursor:pointer}
+.ai-modes button[aria-pressed=true] {background:#245ce6;color:white}
+.ai-panel,.ai-panel label {display:grid;gap:12px;min-width:0}
+.ai-panel h2 {display:flex;align-items:center;gap:10px}
+.ai-panel h2 svg {color:var(--highlight)}
+.ai-panel :is(h2,p) {margin:0;line-height:1.55}
+.ai-panel article {white-space:pre-line;overflow-wrap:anywhere;padding:16px;background:var(--layer);border-radius:15px}
+.ai-panel :is(input,select,textarea) {width:100%;font:inherit}
+.ai-panel .scan-area {position:relative;place-items:center;background:radial-gradient(ellipse at center,#1b4692,#09152c);border:1px dashed #659bfe;color:white!important;border-radius:18px;overflow:hidden;padding:24px;cursor:pointer}
+.scan-area img {max-height:250px;max-width:100%;object-fit:contain}
+.scan-area input {position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+.scan-area:focus-within {outline:2px solid var(--highlight)}
+.scanning::after {content:"";position:absolute;width:100%;height:3px;background:#68faff;box-shadow:0 0 25px 6px #29afff;animation:scan 1.7s alternate infinite}
+@keyframes scan {from {top:0} to {top:100%}}
