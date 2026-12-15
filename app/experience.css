@@ -94,8 +94,11 @@
 .category-rail a:is(:hover,:focus-visible)::before { opacity: .36; }
 .category-rail a:is(:hover,:focus-visible) img { transform: perspective(280px) translateY(-3px) rotateY(-18deg) rotateZ(-7deg) scale(1.12); }
 @media (prefers-reduced-motion:no-preference) {
-  main { animation: page-in .32s ease-out; }
-  @keyframes page-in { from { opacity: .36; } }
+  main { animation: page-in 280ms cubic-bezier(.22, 1, .36, 1); }
+  @keyframes page-in {
+    from { opacity: .2; transform: translateY(clamp(10px, 2vh, 18px)); }
+    to { opacity: 1; transform: none; }
+  }
   .storefront-copy, .category-rail a, .seller-cover, .review-list article { animation: rise .47s ease-out backwards; }
   .category-rail a:nth-child(2), .category-rail a:nth-child(5) { animation-delay: .06s; }
   .category-rail a:nth-child(3), .category-rail a:nth-child(6) { animation-delay: .12s; }
