@@ -312,12 +312,6 @@ body .manage-button:hover, body .secondary-button:hover { color: var(--highlight
 }
 .wallet-page .wallet-summary { transition: transform .34s; }
 .wallet-page .wallet-summary:hover { transform: perspective(700px) rotateX(4deg) rotateY(-6deg); }
-.chat-layout .chat-history { background: var(--sg-canvas); }
-.chat-layout .chat-choice, .bubble.incoming { background: var(--panel); color: var(--sg-text); }
-.chat-layout .chat-choice[aria-pressed=true], .chat-layout .bubble.incoming { background: var(--layer); }
-.chat-layout .bubble.outgoing,.chat-compose button { background: #2258db; }
-.chat-layout .chat-choice small, .conversation header a, .chat-placeholder { color: var(--sg-muted); }
-.chat-layout aside { border-color: var(--line); }
 .wallet-page .wallet-form, .wallet-page .wallet-summary { min-width: 0; }
 .wallet-page .wallet-summary { background-color: #0a1837; }
 body .listing-filters { max-width: 100%; flex-wrap: wrap; }
