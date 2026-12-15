@@ -6,6 +6,7 @@ import { categoryTree } from "@/lib/market-categories";
 import { classify, inferCategory, readModel } from "@/lib/product-analysis";
 
 type Draft = { title:string; category:string; description:string; file:File };
+const sampleUrl = "/iphone-demo.jpg";
 export function ListingAssistant({ apply }: { apply:(draft:Draft)=>void }) {
   const [file,setFile] = useState<File>();
   const [preview,setPreview] = useState("");
@@ -24,17 +25,39 @@ export function ListingAssistant({ apply }: { apply:(draft:Draft)=>void }) {
     return () => { URL.revokeObjectURL(url); serial.current++; };
   },[file]);
 
-  async function scan() {
-    if (!file || !preview || busy) return;
+  useEffect(() => () => { serial.current++; }, []);
+
+  async function scan(sample = false) {
+    if (busy) return;
     const key = ++serial.current;
+    let photo = file;
+    if (sample) {
+      setBusy(true);
+      setStatus("Örnek fotoğraf yükleniyor…");
+      try {
+        const response = await fetch(sampleUrl);
+        const blob = await response.blob();
+        if (key !== serial.current) return;
+        if (!response.ok || blob.type !== "image/jpeg") throw new Error();
+        photo = new File([blob], "iphone-demo.jpg", {type:blob.type});
+        setFile(photo);
+      } catch {
+        if (key !== serial.current) return;
+        setBusy(false);
+        setStatus("Örnek fotoğraf yüklenemedi. Tekrar dene.");
+        return;
+      }
+    }
+    const url = sample ? new URL(sampleUrl, window.location.origin).href : preview;
+    if (!photo || !url) return;
     setBusy(true);
     setStatus("Ürün tanınıyor… İlk kullanımda model indiriliyor.");
     let visual = "", model = "";
     const failures:string[] = [];
-    try { visual = await classify(preview); } catch { failures.push("Görsel modeli çalışmadı."); }
+    try { visual = await classify(url); } catch { failures.push("Görsel modeli çalışmadı."); }
     if (serial.current !== key) return;
     setStatus("Etiketteki marka ve model okunuyor…");
-    try { model = await readModel(file); } catch { failures.push("Etiket okunamadı."); }
+    try { model = await readModel(photo); } catch { failures.push("Etiket okunamadı."); }
     if (serial.current !== key) return;
     const suggestion = inferCategory(model) || visual;
     setCategory(suggestion);
@@ -65,7 +88,12 @@ export function ListingAssistant({ apply }: { apply:(draft:Draft)=>void }) {
       }}/>
     </label>
     <small role="status">{status}</small>
-    {!done && !busy && <button className="primary-button" type="button" disabled={!preview} onClick={scan}>Fotoğrafı analiz et</button>}
+    {!file && !busy && <button className="ai-sample" type="button" onClick={()=>scan(true)}>
+      <img src={sampleUrl} width={56} height={56} alt=""/>
+      <span><strong>Örnek resmi tara</strong><small>iPhone 13 · 128 GB</small></span>
+      <ScanLine aria-hidden="true"/>
+    </button>}
+    {preview && !done && !busy && <button className="primary-button" type="button" onClick={()=>scan()}>Fotoğrafı analiz et</button>}
     {busy && <ScanOrbit/>}
     {busy && <button type="button" className="manage-button" onClick={()=>{serial.current++;setBusy(false);setStatus("");}}>Vazgeç</button>}
     {done && <>

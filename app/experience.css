@@ -334,6 +334,12 @@ body .seller-cover .seller-name h1 { color: white; font-size: clamp(1.65rem,3vw,
 .ai-panel,.ai-panel label {display:grid;gap:12px;min-width:0}
 .ai-panel h2 {display:flex;align-items:center;gap:10px}
 .ai-panel h2 svg {color:var(--highlight)}
+.ai-sample {display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border:1px solid #375784;border-radius:16px;background:#132440;color:#f1f6ff;text-align:left;font:inherit;cursor:pointer}
+.ai-sample:is(:hover,:focus-visible) {background:#1b345c;border-color:#659bfe}
+.ai-sample img {border-radius:10px}
+.ai-sample span {display:grid;gap:4px}
+.ai-sample small {color:#bfcee5}
+.ai-sample svg {margin-left:auto;color:#85baff}
 .ai-panel :is(h2,p) {margin:0;line-height:1.55}
 .ai-panel article {white-space:pre-line;overflow-wrap:anywhere;padding:16px;background:var(--layer);border-radius:15px}
 .ai-panel :is(input,select,textarea) {width:100%;font:inherit}

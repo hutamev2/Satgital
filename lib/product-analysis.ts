@@ -39,7 +39,8 @@ export async function readModel(file: File) {
   const worker = await createWorker("eng");
   try {
     const {data} = await worker.recognize(file);
-    const text = data.text.replace(/\s+/g," ");
+    const text = data.text.replace(/\s+/g," ")
+      .replace(/\b(iphone\s*1\d)(?=(?:32|64|128|256|512|1024)\s*GB\b)/gi, "$1 ");
     const match = text.match(/\b(?:iphone\s*(?:1[0-9]|[678X]|SE)(?:\s*(?:pro\s*max|pro|plus|mini|max|XR|S))?|(?:samsung\s*)?galaxy\s*[ASMZ]\s*\d{1,3}(?:\s*(?:ultra|plus|FE))?|(?:xiaomi\s*)?redmi\s*(?:note\s*)?\d{1,2}(?:\s*pro)?|macbook\s*(?:air|pro)?(?:\s*M\d)?|ipad(?:\s*(?:air|pro|mini))?|playstation\s*[345]|xbox\s*(?:series\s*[sx]|one))\b/i)?.[0] ?? "";
     const size = text.match(/\b(?:32|64|128|256|512|1024)\s*GB\b/i)?.[0];
     return [match,match && size].filter(Boolean).join(" ");
