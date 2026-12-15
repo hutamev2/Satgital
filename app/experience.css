@@ -191,6 +191,8 @@
   .detail-cta-stack > .buy-trigger { bottom: calc(var(--nav-height) + 18px); box-shadow: 0 0 0 12px var(--sg-canvas); }
   body:has(.buy-trigger) .bottom-nav { background: var(--panel); box-shadow: 0 -24px var(--sg-canvas); }
   body:has(:is(input,textarea,select):focus) :is(.bottom-nav,.detail-cta-stack > .buy-trigger) { display: none; }
+  /* Keep the fixed bar from covering a result between pointer down and click. */
+  body:has(.category-search-area:is(:focus-within, :active)) .bottom-nav { display: none; }
   body:has(.purchase-layer) .bottom-nav { display: none; }
   .chat-compose { scroll-margin-bottom: var(--nav-height); }
 }
